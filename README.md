@@ -69,6 +69,17 @@ Each phone makes its own private sync code in **Settings → iPhone step sync**,
 
 ---
 
+## Links you can bookmark or share
+
+The address bar follows what's on screen, so any of these work as bookmarks or shared links:
+
+- `?log` opens Log meal. `?tab=MY`, `SG`, `ID` or `FF` opens a country or the fast-food tab, and `&chain=KFC` opens one chain.
+- `?dish=nasi-lemak-bungkus&p=2&m=0&a=telur,ayam` opens Quick adjust with the portion (`p`), kuah or sweetness (`m`) and add-ons (`a`) already picked. The Share button on Quick adjust and after logging makes these for you.
+
+Kira also remembers your last tab and how you had each dish last time. Both are saved on the phone only.
+
+---
+
 ## Adding or fixing dishes
 
 Open `dishes.js`. Each dish is one line:

@@ -113,7 +113,7 @@
   const ui = {
     screen: db.profile ? 'dash' : 'welcome',
     draft: db.profile ? Object.assign({}, db.profile) : { goal: 'lose', sex: 'f', age: 28, height: 160, weight: 62, picks: ['badminton', 'walk', 'swim'] },
-    view: today(), query: '', country: 'all', chain: '', photo: null, thumb: null, ai: { state: 'idle', matches: [], isFood: true, msg: '' },
+    view: today(), query: '', country: (db.settings.logTab || {}).country || 'all', chain: (db.settings.logTab || {}).chain || '', photo: null, thumb: null, ai: { state: 'idle', matches: [], isFood: true, msg: '' },
     sel: null, last: null, act: { id: 'badminton', intense: false, dur: 60 }, banner: '', undo: null,
     logStart: 0, editSteps: false, confirmReset: false, from: 'dash'
   };
@@ -132,6 +132,7 @@
     cam: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    share: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
     sync: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v5l3-2"/><path d="M5 20l3-7 3 3 3-6 5 10"/></svg>',
     check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
   };
@@ -308,11 +309,10 @@
   function resultsHTML() {
     const res = searchResults(ui.query);
     if (res) {
-      if (!res.length) return `<p class="empty">No dish matches “${esc(ui.query)}”${ui.country !== 'all' ? ' in this tab. Try All' : ' yet. Try another spelling'}.</p>`;
+      if (!res.length) return ui.country !== 'all' ? `<div class="empty col gap10"><span>No dish matches “${esc(ui.query)}” in this tab.</span><button class="btn small ghost" data-a="setCountry" data-v="all">Search all dishes</button></div>` : `<p class="empty">No dish matches “${esc(ui.query)}” yet. Try another spelling.</p>`;
       return `<span class="label up">${res.length} match${res.length === 1 ? '' : 'es'}</span>` + res.map((r) => dishRow(r.d, r.hit)).join('');
     }
-    const recent = [];
-    Object.keys(db.days).sort().reverse().forEach((k) => db.days[k].meals.slice().reverse().forEach((m) => { if (m.dishId && recent.indexOf(m.dishId) < 0 && dishById[m.dishId]) recent.push(m.dishId); }));
+    const recent = recentIds();
     const rec = ui.country === 'all' ? recent.slice(0, 6).map((id) => dishById[id]) : [];
     const pop = D.filter((d) => rec.indexOf(d) < 0 && inFilter(d));
     const head = ui.country === 'all' ? 'All dishes' : ui.country === 'FF' ? (ui.chain || 'All chains') : (COUNTRIES.find((c) => c.id === ui.country) || {}).label;
@@ -342,7 +342,13 @@
           ${ep && !has ? '<p class="fine center">Photos are sent to Google Gemini to identify the dish, then discarded by Kira.</p>' : ''}
           <label class="label" for="q">Or search, slang welcome</label>
           <div class="searchbox">${ICON.search}<input id="q" type="search" autocomplete="off" placeholder="ckt, nasgor, teh peng…" value="${esc(ui.query)}" data-in="query"></div>
-          ${ui.query ? '' : `<div class="row gap8 wrap">${['ckt', 'nasgor', 'roti', 'bakso', 'teh tarik', 'big mac'].map((c) => `<button class="chip" data-a="quick" data-v="${c}">${c}</button>`).join('')}</div>`}
+          ${ui.query ? '' : (() => {
+            // Your last few dishes become one-tap chips (opened the way you had them). New phones get slang examples.
+            const again = recentIds().slice(0, 6).map((id) => dishById[id]);
+            return again.length
+              ? `<span class="label">Again?</span><div class="hscroll">${again.map((d) => `<button class="chip again" data-a="pickDish" data-v="${d.id}">${food(d.icon, 26)}${esc(d.name.length > 22 ? d.name.slice(0, 21) + '…' : d.name)}</button>`).join('')}</div>`
+              : `<div class="hscroll">${['ckt', 'nasgor', 'roti', 'bakso', 'teh tarik', 'big mac'].map((c) => `<button class="chip" data-a="quick" data-v="${c}">${c}</button>`).join('')}</div>`;
+          })()}
         </div>
         <div class="tabs" role="tablist" aria-label="Filter by country">${COUNTRIES.map((c) => `<button class="tab${ui.country === c.id ? ' on' : ''}" role="tab" aria-selected="${ui.country === c.id}" data-a="setCountry" data-v="${c.id}">${c.id === 'all' || c.id === 'FF' ? '' : `<span class="flag f${c.id}"></span>`}${esc(c.label)}</button>`).join('')}</div>
         ${ui.country === 'FF' ? `<div class="tabs sub">${[''].concat(CHAINS).map((ch) => `<button class="chip${ui.chain === ch ? ' on' : ''}" data-a="setChain" data-v="${esc(ch)}">${esc(ch || 'All chains')}</button>`).join('')}</div>` : ''}
@@ -366,7 +372,7 @@
     const parts = [`${d.kcal} × ${c.p.m}`];
     if (c.md && c.md.d) parts.push((c.md.d > 0 ? '+ ' : '− ') + Math.abs(c.md.d));
     c.adds.forEach((x) => parts.push('+ ' + x.d));
-    return `<div class="screen col">${topbar('backToLog', 'Quick adjust')}
+    return `<div class="screen col">${topbar('backToLog', 'Quick adjust', `<button class="iconbtn" data-a="shareSel" aria-label="Share this combo">${ICON.share}</button>`)}
       <div class="scroll pad col gap18">
         <div class="col center"><div class="bigicon">${ui.photo && ui.sel.fromPhoto ? `<img src="${ui.photo}" alt="">` : food(d.icon, 74)}</div>
           <div class="stall"><div class="stallin"><small>${esc(d.chain || d.group + ' stall')}</small><span class="display">${esc(d.name)}</span><small>${esc(d.serving)}</small></div></div></div>
@@ -376,6 +382,7 @@
           <div class="row gap6 wrap">${srcBadge(d)}<span class="eq">≈ ${fmtMin(minsFor(c.total, top.met, w))} of ${esc(top.name.toLowerCase())}</span></div>
           ${d.note ? `<small class="fine">${esc(d.note)}</small>` : ''}
         </div>
+        ${ui.sel.shared ? '<p class="hint">Opened from a shared link. Change anything before you log it.</p>' : ui.sel.usual ? '<p class="hint">Set to how you had it last time.</p>' : ''}
         <div class="col gap10"><span class="label">Portion</span><div class="grid3">${c.portions.map((p, i) => pill(p.label, i === ui.sel.pIdx, 'setPortion', i, '×' + p.m)).join('')}</div></div>
         ${c.mods ? `<div class="col gap10"><span class="label">${esc(c.mods.title)}</span><div class="grid2">${c.mods.opts.map((o, i) => pill(o.label, i === ui.sel.mIdx, 'setMod', i, (o.d > 0 ? '+' : o.d < 0 ? '−' : '±') + Math.abs(o.d) + ' kcal')).join('')}</div>${c.md && c.md.note ? `<small class="fine">${esc(c.md.label)}: ${esc(c.md.note)}</small>` : ''}</div>` : ''}
         ${(ADDS[kind(d)] || []).length ? `<div class="col gap10"><span class="label">Tambah (MOH values)</span><div class="row gap8 wrap">${ADDS[kind(d)].map((x) => `<button class="chip${ui.sel.adds.indexOf(x.id) >= 0 ? ' on' : ''}" data-a="toggleAdd" data-v="${x.id}" aria-pressed="${ui.sel.adds.indexOf(x.id) >= 0}">${esc(x.label)} · ${x.d}</button>`).join('')}</div></div>` : ''}
@@ -406,7 +413,7 @@
           <span class="paysub">or roughly ${fmtN(minsFor(L.kcal, 4.3, w) * 100)} brisk steps</span></div>
         ${tip}
         <div class="grow"></div>
-        <button class="btn cream" data-a="goDash">Done</button>
+        <div class="grid2"><button class="btn ghost light" data-a="shareLast">${ICON.share}Share</button><button class="btn cream" data-a="goDash">Done</button></div>
       </div></div>`;
   };
 
@@ -506,6 +513,66 @@
       <div class="note green"><b>Not medical advice</b><span>Kira gives estimates for general wellness. If you have a health condition, are pregnant, or are under 18, talk to a doctor or dietitian before changing how you eat.</span></div>
     </div></div>`;
 
+  /* ---------------- remembered choices & links ---------------- */
+  function recentIds() {
+    const recent = [];
+    Object.keys(db.days).sort().reverse().forEach((k) => db.days[k].meals.slice().reverse().forEach((m) => { if (m.dishId && recent.indexOf(m.dishId) < 0 && dishById[m.dishId]) recent.push(m.dishId); }));
+    return recent;
+  }
+  function rememberTab() { db.settings.logTab = { country: ui.country, chain: ui.chain }; save(); }
+  // Keep only choices that exist for this dish, so an old or hand-typed link can't break the screen.
+  function cleanSel(d, u) {
+    const k = kind(d), P = PORT[k] || PORT.main, M = MODS[k], ADD = (ADDS[k] || []).map((x) => x.id);
+    const p = Number(u.p), m = Number(u.m);
+    return {
+      pIdx: Number.isInteger(p) && p >= 0 && p < P.length ? p : (k === 'main' || k === 'drink' || k === 'sate' ? 1 : 0),
+      mIdx: M && Number.isInteger(m) && m >= 0 && m < M.opts.length ? m : (M ? M.def : 0),
+      adds: (Array.isArray(u.a) ? u.a : String(u.a || '').split(',')).filter((x, i, arr) => ADD.indexOf(x) >= 0 && arr.indexOf(x) === i)
+    };
+  }
+  const validTab = (t) => COUNTRIES.some((c) => c.id === t);
+  // The address bar mirrors what's on screen, so any screen can be bookmarked or shared.
+  function stateQuery() {
+    if (ui.screen === 'log') {
+      const q = new URLSearchParams(); q.set('tab', ui.country); if (ui.country === 'FF' && ui.chain) q.set('chain', ui.chain);
+      return '?' + q.toString();
+    }
+    if (ui.screen === 'cal' && ui.sel) return comboQuery(ui.sel);
+    return '';
+  }
+  function comboQuery(sel) {
+    const q = new URLSearchParams(); q.set('dish', sel.dishId);
+    q.set('p', sel.pIdx); if (MODS[kind(dishById[sel.dishId])]) q.set('m', sel.mIdx); if (sel.adds && sel.adds.length) q.set('a', sel.adds.join(','));
+    return '?' + q.toString().replace(/%2C/g, ',');
+  }
+  function syncUrl() {
+    try { const want = location.pathname + stateQuery(); if (want !== location.pathname + location.search) history.replaceState(null, '', want); } catch (e) { /* ignore */ }
+  }
+  function applyUrl() {
+    let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (q.has('dish') && dishById[q.get('dish')]) {
+      const d = dishById[q.get('dish')];
+      ui.pending = Object.assign({ dishId: d.id, fromPhoto: false, usual: false, shared: true }, cleanSel(d, { p: q.get('p'), m: q.get('m'), a: q.get('a') || '' }));
+    } else if (q.has('tab') || q.has('log')) {
+      const t = q.get('tab');
+      ui.pendingTab = { country: validTab(t) ? t : ui.country, chain: CHAINS.indexOf(q.get('chain')) >= 0 ? q.get('chain') : '' };
+    }
+    openPending();
+  }
+  function openPending() {
+    if (!db.profile) return; // finish setup first; the link opens right after
+    if (ui.pending) { ui.sel = ui.pending; ui.pending = null; ui.logStart = Date.now(); ui.screen = 'cal'; }
+    else if (ui.pendingTab) { ui.country = ui.pendingTab.country; ui.chain = ui.country === 'FF' ? ui.pendingTab.chain : ''; ui.pendingTab = null; rememberTab(); ui.logStart = Date.now(); ui.screen = 'log'; }
+  }
+  function shareCombo(sel, kcal, name) {
+    const top = actById[db.profile.picks[0]] || ACTS[0];
+    const url = location.origin + location.pathname + comboQuery(sel);
+    const text = `${name}: ${fmtN(kcal)} kcal ≈ ${fmtMin(minsFor(kcal, top.met, db.profile.weight))} of ${top.name.toLowerCase()}, on Kira`;
+    if (navigator.share) { navigator.share({ title: 'Kira', text, url }).catch(() => {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('Link copied. Paste it anywhere.'), () => toast('Couldn\u2019t copy. Use the address bar instead.'));
+    else toast('Use the address bar to copy this link.');
+  }
+
   /* ---------------- render ---------------- */
   let lastScreen = null;
   function render() {
@@ -514,6 +581,8 @@
     app.innerHTML = (S[ui.screen] || S.dash)();
     const sc2 = app.querySelector('.scroll'); if (sc2) sc2.scrollTop = keep;
     lastScreen = ui.screen;
+    syncUrl();
+    app.querySelectorAll('.tabs').forEach((row) => { const on = row.querySelector('.on'); if (on && (on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth || on.offsetLeft < row.scrollLeft)) row.scrollLeft = on.offsetLeft - 20; });
   }
   function renderResults() { const r = document.getElementById('results'); if (r) r.innerHTML = resultsHTML(); }
 
@@ -572,21 +641,25 @@
       else ui.draft.picks = p.slice(1).concat([id]);
       render();
     },
-    finishOnboarding: () => { db.profile = Object.assign({}, ui.draft); save(); ui.view = today(); go('dash'); },
+    finishOnboarding: () => { db.profile = Object.assign({}, ui.draft); save(); ui.view = today(); ui.screen = 'dash'; openPending(); go(ui.screen); },
     prevDay: () => { const d = keyToDate(ui.view); d.setDate(d.getDate() - 1); ui.view = dayKey(d); ui.banner = ''; ui.undo = null; render(); },
     nextDay: () => { const d = keyToDate(ui.view); d.setDate(d.getDate() + 1); const k = dayKey(d); if (k <= today()) { ui.view = k; ui.banner = ''; ui.undo = null; render(); } },
     openLog: () => { ui.query = ''; ui.photo = null; ui.thumb = null; ui.ai = { state: 'idle', matches: [], isFood: true, msg: '' }; ui.logStart = Date.now(); ui.banner = ''; ui.undo = null; go('log'); },
     snap: () => cam.click(),
     quick: (v) => { ui.query = v; render(); },
-    setCountry: (v) => { ui.country = v; ui.chain = ''; render(); },
-    setChain: (v) => { ui.chain = v; render(); },
+    setCountry: (v) => { ui.country = v; ui.chain = ''; rememberTab(); render(); },
+    setChain: (v) => { ui.chain = v; rememberTab(); render(); },
     pickDish: (id) => {
       const d = dishById[id]; if (!d) return;
       const k = kind(d), mods = MODS[k];
-      ui.sel = { dishId: id, pIdx: k === 'main' || k === 'drink' || k === 'sate' ? 1 : 0, mIdx: mods ? mods.def : 0, adds: [], fromPhoto: !!ui.photo };
+      ui.sel = { dishId: id, pIdx: k === 'main' || k === 'drink' || k === 'sate' ? 1 : 0, mIdx: mods ? mods.def : 0, adds: [], fromPhoto: !!ui.photo, usual: false };
+      const u = (db.settings.usual || {})[id];
+      if (u) Object.assign(ui.sel, cleanSel(d, u), { usual: true });
       go('cal');
     },
-    backToLog: () => go('log'),
+    backToLog: () => { ui.logStart = ui.logStart || Date.now(); go('log'); },
+    shareSel: () => { const c = selCalc(); shareCombo(ui.sel, c.total, c.d.name + ' (' + c.p.label + ')'); },
+    shareLast: () => { const L = ui.last; if (L && L.sel) shareCombo(L.sel, L.kcal, L.name + ' (' + L.detail + ')'); },
     setPortion: (i) => { ui.sel.pIdx = Number(i); render(); },
     setMod: (i) => { ui.sel.mIdx = Number(i); render(); },
     toggleAdd: (id) => { const a = ui.sel.adds; ui.sel.adds = a.indexOf(id) >= 0 ? a.filter((x) => x !== id) : a.concat([id]); render(); },
@@ -595,8 +668,11 @@
       const detail = [c.p.label].concat(c.md && c.md.d ? [c.md.label] : []).concat(c.adds.map((x) => x.label.replace('+ ', '+'))).join(' · ');
       const meal = { dishId: c.d.id, name: c.d.name, detail, kcal: c.total, time: nowLabel(), at: Date.now() };
       if (ui.sel.fromPhoto && ui.thumb) meal.thumb = ui.thumb;
-      day(ui.view).meals.push(meal); save();
-      ui.last = Object.assign({ secs: ui.logStart ? Math.max(1, Math.round((Date.now() - ui.logStart) / 1000)) : 0 }, meal);
+      day(ui.view).meals.push(meal);
+      db.settings.usual = db.settings.usual || {};
+      db.settings.usual[c.d.id] = { p: ui.sel.pIdx, m: ui.sel.mIdx, a: ui.sel.adds.slice() };
+      save();
+      ui.last = Object.assign({ sel: Object.assign({}, ui.sel), secs: ui.logStart ? Math.max(1, Math.round((Date.now() - ui.logStart) / 1000)) : 0 }, meal);
       ui.photo = null; ui.thumb = null; ui.query = '';
       go('pay');
     },
@@ -667,6 +743,7 @@
     if (e.key === 'Enter' && e.target.id === 'q') { const first = document.querySelector('#results .drow'); if (first) first.click(); }
   });
 
+  applyUrl();
   render();
   syncSteps(false);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSteps(false); });
