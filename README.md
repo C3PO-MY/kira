@@ -65,7 +65,16 @@ Kira is a website, so it can't read Apple Health directly. Instead an iPhone Sho
 2. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**, name it `kira-steps`, paste `supabase/functions/kira-steps/index.ts`, **Deploy**. Then in its **Settings**, turn **Verify JWT** off. It reuses the `ALLOWED_ORIGINS` secret.
 3. Put the function URL in `config.js` as `STEPS_ENDPOINT`.
 
-Each phone makes its own private sync code in **Settings → iPhone step sync**, which also walks people through building the Shortcut. Only a hash of the code and the daily step totals are stored, and rows older than 60 days are deleted. Days count in Malaysia time; set a `KIRA_TIMEZONE` secret to change that. Android users type their steps in for now.
+Each phone makes its own private sync code in **Settings → Step sync**, which also walks people through building the Shortcut. Only a hash of the code and the daily step totals are stored, and rows older than 60 days are deleted. Days count in Malaysia time unless the sender adds `&date=`; set a `KIRA_TIMEZONE` secret to change the default.
+
+### Android: the Kira Steps helper app
+
+Android has no Shortcuts app that can read Health Connect, so `android/` holds **Kira Steps**, a tiny Kotlin app that reads the daily step total from Health Connect and sends it to the same `kira-steps` function about once an hour, and whenever it's opened. It also sends yesterday's total, so late-night steps aren't lost.
+
+- GitHub Actions (`.github/workflows/android.yml`) builds it whenever `android/` changes and publishes `kira-steps.apk` to Releases. The download link is always `https://github.com/mirwan-max/kira/releases/latest/download/kira-steps.apk`.
+- In Kira, **Settings → Step sync → Android** has the download button and a **Connect Kira Steps** button that opens the app with the sync code filled in.
+- It only asks Health Connect for **Steps** (plus background access where the phone supports it).
+- The signing key is in `android/keystore/` so updates install over older versions. It's public, so only install Kira Steps from this repo's Releases. To publish on the Play Store later, use a new private key.
 
 ---
 
@@ -99,7 +108,7 @@ After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so instal
 
 ## What's next (not free-tier friendly yet)
 
-- **Fully automatic step sync** (Apple Health in the background, and Android Health Connect) needs Kira as an installed app, e.g. wrapped with Capacitor.
+- **Kira Steps on the Play Store** (USD 25 one-time developer fee plus Google's Health Connect review) would remove the "install unknown apps" step.
 - **Accounts and syncing between phones** — your Supabase project can add this later.
 - **More dishes** — the MOH calorie bank has hundreds more rows to add.
 
