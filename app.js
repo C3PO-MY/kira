@@ -9,7 +9,8 @@
   const actById = Object.fromEntries(ACTS.map((a) => [a.id, a]));
   const GROUPS = {
     Hawker: { bg: '#FBE3DC', fg: '#9C2A14' }, Mamak: { bg: '#F1E2D2', fg: '#6B4423' }, Kopitiam: { bg: '#FCEFC7', fg: '#6E5200' },
-    Kuih: { bg: '#FBE1E8', fg: '#8E2E4D' }, Malay: { bg: '#DDEFE2', fg: '#14502C' }
+    Kuih: { bg: '#FBE1E8', fg: '#8E2E4D' }, Malay: { bg: '#DDEFE2', fg: '#14502C' },
+    Indonesia: { bg: '#FDE2E4', fg: '#A4161A' }
   };
   const GOALS = [{ id: 'lose', label: 'Lose', name: 'lose weight', adj: -400 }, { id: 'maintain', label: 'Maintain', name: 'maintain', adj: 0 }, { id: 'gain', label: 'Gain', name: 'gain weight', adj: 300 }];
   const DURS = [10, 15, 20, 30, 45, 60, 90];
@@ -120,7 +121,7 @@
         <div class="heroband">${songket('sW')}</div></div>
       <div class="pad col gap12 grow">
         <h1 class="display">Makan first.<br><span class="chili">Then move, your way.</span></h1>
-        <p class="lede">Log hawker, mamak and kopitiam meals in seconds. See them as minutes of the sport you love.</p>
+        <p class="lede">Log hawker, mamak, kopitiam and warung meals in seconds. See them as minutes of the sport you love.</p>
         <div class="menuboard"><div class="mbhead"><span>TODAY'S MENU</span><small>priced in badminton</small></div>
           ${hook.map((d) => `<div class="mbrow"><span class="mbicon">${food(d.icon, 24)}</span><span class="mbname">${esc(d.name)}</span><span class="dots"></span><span class="mbmins">${fmtMin(minsFor(d.kcal, 5.5, w))}</span></div>`).join('')}
         </div>
@@ -255,7 +256,7 @@
         else if (q.length >= 3) {
           // typo tolerance: compare to each word and to the start of the term
           const words = t.split(/\s+/).concat([t.slice(0, q.length)]);
-          if (words.some((wd) => lev(q, wd.slice(0, Math.max(q.length, wd.length))) <= 1 || lev(q, wd.slice(0, q.length)) <= 1)) { if (score > 2) score = 2; if (!hit) hit = t; }
+          if (words.some((wd) => lev(q, wd.slice(0, Math.max(q.length, wd.length))) <= 1 || lev(q, wd.slice(0, q.length)) <= 1)) { if (score > 2) score = 2; if (!hit && nm.indexOf(q) < 0) hit = t; }
         }
       });
       return { d, hit, score };
@@ -303,7 +304,7 @@
           ${ep && !has ? '<p class="fine center">Photos are sent to Google Gemini to identify the dish, then discarded by Kira.</p>' : ''}
           <label class="label" for="q">Or search, slang welcome</label>
           <div class="searchbox">${ICON.search}<input id="q" type="search" autocomplete="off" placeholder="ckt, nasgor, teh peng…" value="${esc(ui.query)}" data-in="query"></div>
-          ${ui.query ? '' : `<div class="row gap8 wrap">${['ckt', 'nasgor', 'roti', 'teh tarik', 'nlag'].map((c) => `<button class="chip" data-a="quick" data-v="${c}">${c}</button>`).join('')}</div>`}
+          ${ui.query ? '' : `<div class="row gap8 wrap">${['ckt', 'nasgor', 'roti', 'bakso', 'teh tarik', 'nlag'].map((c) => `<button class="chip" data-a="quick" data-v="${c}">${c}</button>`).join('')}</div>`}
         </div>
         <div class="pad col" id="results">${resultsHTML()}</div>
       </div></div>`;
@@ -413,7 +414,7 @@
   S.sources = () => `<div class="screen col">${topbar(ui.from === 'settings' ? 'openSettings' : 'goDash', 'Sources')}
     <div class="scroll pad col gap14">
       <h2 class="display h2">Where the numbers come from</h2>
-      ${['moh', 'astar', 'built', 'healthhub', 'compendium'].map((k) => `<div class="card col gap4 srccard"><b>${esc(SRC[k].short)}</b><span>${esc(SRC[k].long)}</span><a href="${SRC[k].url}" target="_blank" rel="noopener">Open source</a></div>`).join('')}
+      ${['moh', 'astar', 'tkpi', 'built', 'healthhub', 'compendium'].map((k) => `<div class="card col gap4 srccard"><b>${esc(SRC[k].short)}</b><span>${esc(SRC[k].long)}</span><a href="${SRC[k].url}" target="_blank" rel="noopener">Open source</a></div>`).join('')}
       <div class="card col gap6 srccard"><b>How Kira calculates</b>
         <span>Meal = standard serving kcal × portion + sweetness/kuah adjustment + add-ons.</span>
         <span>Exercise minutes = meal kcal ÷ (MET × 3.5 × your weight ÷ 200).</span>

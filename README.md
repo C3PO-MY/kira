@@ -2,7 +2,7 @@
 
 A free phone web app that logs Malaysian and Singaporean meals and shows each one as minutes of the sport you enjoy.
 
-- **Real calories** for 60 dishes and drinks from the Ministry of Health Malaysia calorie bank (Dec 2023) and a Singapore A*STAR study. Every dish shows its source in the app.
+- **Real calories** for 83 Malaysian, Singaporean and Indonesian dishes and drinks from the Ministry of Health Malaysia calorie bank (Dec 2023), a Singapore A*STAR study and Indonesia's food composition table (TKPI 2017). Every dish shows its source in the app.
 - **Camera** works straight away (snap, then pick the dish). Turn on **AI photo recognition** with a free Google Gemini key (Part 2).
 - **Saves on the phone.** No accounts, no server, nothing to pay for.
 - Installs to the home screen and works offline.
@@ -66,7 +66,7 @@ Open `dishes.js`. Each dish is one line:
 
 - `aliases` is what people type, including slang and typos.
 - `cat` picks the portion buttons and add-ons: `main`, `bread`, `snack`, `sate`, `drink`.
-- `icon` is one of: `nlag ckt nasgor kandar meegor cr laksa roti toast tt tehpeng kopi milo iced karipap kuih rice egg chicken sate`.
+- `icon` is one of: `nlag ckt nasgor kandar meegor cr laksa roti toast tt tehpeng kopi milo iced karipap kuih rice egg chicken sate bakso gado rendang tofu`.
 - Only use calories from an official source, and set `src` to match.
 
 After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so installed apps pick up the change straight away.
@@ -84,6 +84,7 @@ After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so instal
 - Ministry of Health Malaysia, Nutrition Division — *Bank Kalori* (BeSS), Dec 2023.
 - Yeo P.L.Q. et al. (2021), *Energy Content and Nutrient Profiles of Frequently Consumed Meals in Singapore*, Foods 10(7):1659 (CC BY 4.0).
 - HealthHub (HPB Singapore) — sugar in kopi/teh orders.
+- Tabel Komposisi Pangan Indonesia 2017, Kementerian Kesehatan RI (panganku.org) — per 100 g, multiplied by a typical portion.
 - Compendium of Physical Activities (2024 update) — MET values.
 
 Kira gives estimates for general wellness, not medical advice.

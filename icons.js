@@ -100,6 +100,28 @@
       <path d="M24 22 C30 18 40 20 44 26" fill="none" stroke="#D98A4A" stroke-width="3" stroke-linecap="round"/>
       <g fill="#7A3A12"><circle cx="30" cy="30" r="1.6"/><circle cx="38" cy="34" r="1.4"/><circle cx="26" cy="36" r="1.2"/></g>
       <path d="M13 48 L9 52 M11 46 L6 47" ${S} stroke-width="3" stroke-linecap="round"/>`,
+    bakso: `<path d="M6 28 Q8 58 32 58 Q56 58 58 28 Z" fill="#FFFDF7" ${S} stroke-width="2" stroke-linejoin="round"/>
+      <path d="M10 38 Q32 44 54 38" stroke="#1E6B3C" stroke-width="2.4" fill="none"/>
+      <ellipse cx="32" cy="28" rx="26" ry="8" fill="#C9A06A" ${S} stroke-width="2"/>
+      <g fill="none" stroke="#F6D36A" stroke-width="2" stroke-linecap="round"><path d="M12 29 C16 26 20 32 24 28"/></g>
+      <g fill="#8A5A3A" ${S} stroke-width="1.5"><circle cx="24" cy="24" r="5.5"/><circle cx="36" cy="22" r="5.5"/><circle cx="44" cy="28" r="5"/></g>
+      <g fill="#B07A50"><circle cx="22.5" cy="22.5" r="1.4"/><circle cx="34.5" cy="20.5" r="1.4"/><circle cx="42.5" cy="26.5" r="1.3"/></g>
+      <g fill="#3E9B57"><circle cx="30" cy="31" r="1.5"/><circle cx="50" cy="24" r="1.4"/><circle cx="16" cy="26" r="1.3"/></g>`,
+    gado: `<ellipse cx="32" cy="42" rx="29" ry="15" fill="#FFFDF7" ${S} stroke-width="2"/>
+      <path d="M12 41 C14 30 24 26 32 27 C42 26 52 31 52 41 Q32 49 12 41Z" fill="#7FB04A" ${S} stroke-width="2" stroke-linejoin="round"/>
+      <g fill="#F28C3B" ${S} stroke-width="1.2"><rect x="17" y="32" width="8" height="4" rx="1.5"/><rect x="39" y="33" width="8" height="4" rx="1.5"/></g>
+      <ellipse cx="31" cy="34" rx="5.5" ry="3.8" fill="#FFFDF7" ${S} stroke-width="1.2"/><circle cx="31" cy="34" r="2.2" fill="#F2B632"/>
+      <path d="M15 39 C23 34 30 42 38 37 C42 35 46 38 49 39" fill="none" stroke="#A86A2A" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 17 C46 11 57 13 59 20 C55 25 44 25 40 17Z" fill="#F6E2A8" ${S} stroke-width="1.5" stroke-linejoin="round"/>`,
+    rendang: `<ellipse cx="32" cy="44" rx="28" ry="13" fill="#FFFDF7" ${S} stroke-width="2"/>
+      <path d="M11 43 C13 32 51 30 53 43 Q32 51 11 43Z" fill="#6B3A1C" ${S} stroke-width="2" stroke-linejoin="round"/>
+      <g fill="#4A260F" ${S} stroke-width="1.4" stroke-linejoin="round"><path d="M17 37 L28 33 L30 40 L19 43Z"/><path d="M32 32 L43 31 L45 38 L33 40Z"/><path d="M25 42 L36 41 L37 47 L26 47Z"/></g>
+      <g fill="#A0522D"><circle cx="41" cy="43" r="1.6"/><circle cx="21" cy="46" r="1.3"/><circle cx="38" cy="35" r="1.1"/></g>
+      <path d="M45 26 C49 19 56 21 53 28" fill="none" stroke="#3E9B57" stroke-width="2.4" stroke-linecap="round"/>`,
+    tofu: `<ellipse cx="32" cy="50" rx="27" ry="9" fill="#FFFDF7" ${S} stroke-width="2"/>
+      <g ${S} stroke-width="1.8" stroke-linejoin="round"><path d="M9 34 L23 30 L31 36 L17 40Z" fill="#F6CE86"/><path d="M9 34 L17 40 L17 50 L9 44Z" fill="#D99A4E"/><path d="M17 40 L31 36 L31 46 L17 50Z" fill="#E2A04B"/></g>
+      <g ${S} stroke-width="1.8" stroke-linejoin="round"><path d="M31 26 L45 22 L53 28 L39 32Z" fill="#F6CE86"/><path d="M31 26 L39 32 L39 42 L31 36Z" fill="#D99A4E"/><path d="M39 32 L53 28 L53 38 L39 42Z" fill="#E2A04B"/></g>
+      <g fill="#C27E30"><circle cx="22" cy="44" r="1"/><circle cx="46" cy="34" r="1"/><circle cx="25" cy="35" r="0.9"/></g>`,
     sate: `<ellipse cx="34" cy="50" rx="26" ry="9" fill="#FFFDF7" ${S} stroke-width="2"/>
       <ellipse cx="46" cy="48" rx="9" ry="5" fill="#C8843A" ${S} stroke-width="1.6"/>
       <g stroke="#B7926B" stroke-width="2" stroke-linecap="round"><path d="M6 44 L44 12"/><path d="M12 50 L50 18"/></g>
