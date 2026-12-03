@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
   }
 
   const key = (p.key ?? "").trim();
-  if (!/^kira-[a-z0-9]{16,48}$/.test(key)) return text("Kira: that sync code doesn't look right. Copy it again from Kira → Settings → iPhone step sync.", 400, cors);
+  if (!/^kira-[a-z0-9]{16,48}$/.test(key)) return text("Kira: that sync code doesn't look right. Copy it again from Kira → Settings → Step sync.", 400, cors);
   const bucket = await hash(key);
 
   try {

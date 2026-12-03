@@ -77,7 +77,7 @@
     if (floored) target = floor;
     return { bmr, base, goal: g, target, floored, floor };
   }
-  /* ---------------- iPhone step sync ---------------- */
+  /* ---------------- step sync (iPhone Shortcut / Android Kira Steps) ---------------- */
   const STEPS_EP = (CFG.STEPS_ENDPOINT || '').trim();
   function makeStepKey() {
     const abc = 'abcdefghijkmnpqrstuvwxyz23456789', a = new Uint8Array(24);
@@ -97,12 +97,12 @@
       Object.keys(j.days || {}).forEach((k) => {
         const v = j.days[k], dd = day(k);
         if (!latest || k > latest.k) latest = { k, v };
-        // A new number from the iPhone replaces the day's steps. A number typed by hand stays until the next sync.
+        // A new number from the phone replaces the day's steps. A number typed by hand stays until the next sync.
         if (dd.stepsSync !== v.steps || dd.stepsAt !== v.at) { if (dd.stepsSync !== v.steps) dd.steps = v.steps; dd.stepsSync = v.steps; dd.stepsAt = v.at; changed++; }
       });
       db.settings.stepsChecked = new Date().toISOString();
       save(); if (changed || ui.screen === 'stepsync') render();
-      if (loud) toast(latest ? `Last sync: ${fmtN(latest.v.steps)} steps (${latest.k === today() ? 'today' : latest.k}) at ${timeLabel(latest.v.at)}` : 'Nothing from your iPhone yet. Run the Shortcut, then check again.');
+      if (loud) toast(latest ? `Last sync: ${fmtN(latest.v.steps)} steps (${latest.k === today() ? 'today' : latest.k}) at ${timeLabel(latest.v.at)}` : 'Nothing from your phone yet. Sync it, then check again.');
     } catch (e) { if (loud) toast("Couldn't reach the step sync. Check your internet and try again."); }
     finally { syncing = false; }
   }
@@ -266,7 +266,7 @@
           <div class="card stepcard">
             <span class="sicon">${ICON.sync}</span>
             ${ui.editSteps ? `<label class="col grow gap4"><small>Steps ${isToday ? 'today' : 'that day'}</small><input id="stepsIn" type="number" inputmode="numeric" min="0" max="100000" value="${t.dd.steps || ''}" placeholder="e.g. 6500"></label><button class="btn small green" data-a="saveSteps">Save</button>`
-              : `<span class="col grow"><b>${fmtN(t.dd.steps || 0)} steps · ${fmtN(t.sk)} kcal</b>${t.dd.stepsAt && t.dd.stepsSync === t.dd.steps ? `<small>From your iPhone · synced ${esc(timeLabel(t.dd.stepsAt))}</small>` : `<small>Type in from your phone's step counter</small>`}${STEPS_EP && !db.settings.stepKey ? '<button class="linkbtn left" data-a="openStepSync">Sync from iPhone</button>' : ''}</span><button class="btn small ghost" data-a="editSteps">Edit</button>`}
+              : `<span class="col grow"><b>${fmtN(t.dd.steps || 0)} steps · ${fmtN(t.sk)} kcal</b>${t.dd.stepsAt && t.dd.stepsSync === t.dd.steps ? `<small>From your phone · synced ${esc(timeLabel(t.dd.stepsAt))}</small>` : `<small>Type in from your phone's step counter</small>`}${STEPS_EP && !db.settings.stepKey ? '<button class="linkbtn left" data-a="openStepSync">Sync from my phone</button>' : ''}</span><button class="btn small ghost" data-a="editSteps">Edit</button>`}
           </div>
           <div class="sechead"><span class="display">Makan ${isToday ? 'today' : ''}</span><small>in ${esc(top.name.toLowerCase())} minutes</small></div>
           <div class="card list">${meals || '<p class="empty">Nothing logged yet. Tap Log meal to start.</p>'}</div>
@@ -449,9 +449,9 @@
         <p class="lede">${aiEndpoint() ? 'On. Photos go to your AI function to guess the dish.' : 'Off. Paste your Supabase function URL to turn it on for this phone.'}</p>
         <label class="col gap6"><span class="label">Function URL</span><input id="epIn" class="textin" type="url" placeholder="https://xxxx.supabase.co/functions/v1/identify-dish" value="${esc(ep)}"></label>
         <button class="btn small green" data-a="saveEndpoint">Save URL</button>
-        ${STEPS_EP ? `<h2 class="display h2">iPhone step sync</h2>
-        <p class="lede">${db.settings.stepKey ? 'On. Your iPhone sends steps to Kira through a Shortcut.' : 'Let an iPhone Shortcut send your Apple Health steps to Kira, so you don\u2019t type them in.'}</p>
-        <button class="btn ghost" data-a="openStepSync">${db.settings.stepKey ? 'Step sync settings' : 'Set up iPhone step sync'}</button>` : ''}
+        ${STEPS_EP ? `<h2 class="display h2">Step sync</h2>
+        <p class="lede">${db.settings.stepKey ? 'On. Your phone sends its step count to Kira.' : 'Let your iPhone or Android phone send its step count to Kira, so you don\u2019t type it in.'}</p>
+        <button class="btn ghost" data-a="openStepSync">${db.settings.stepKey ? 'Step sync settings' : 'Set up step sync'}</button>` : ''}
         <h2 class="display h2">Your data</h2>
         <p class="lede">Everything is saved only on this phone.</p>
         <button class="btn ghost" data-a="exportData">Download my data (.json)</button>
@@ -465,16 +465,14 @@
     const k = db.settings.stepKey, link = k ? stepLink() : '';
     const back = ui.from === 'settings' ? 'openSettings' : 'goDash';
     const last = Object.keys(db.days).filter((d) => db.days[d].stepsAt).sort().pop();
-    return `<div class="screen col">${topbar(back, 'iPhone step sync')}
-      <div class="scroll pad col gap14">
-        <h2 class="display h2">Steps from Apple Health</h2>
-        <p class="lede">Kira is a website, so it can\u2019t read Apple Health by itself. A Shortcut on your iPhone can: it adds up today\u2019s steps and sends the number to Kira. Only that one number is sent.</p>
-        ${!k ? `<button class="btn green" data-a="stepKeyNew">Start: make my sync link</button>
-        <p class="fine">On Android? Type your steps in on the home screen for now. Automatic sync on Android needs Kira as an installed app.</p>`
-        : `<div class="card col gap8 srccard"><b>1. Copy your link</b>
+    const os = ui.stepOs || (/android/i.test(navigator.userAgent) ? 'android' : 'iphone');
+    const apk = 'https://github.com/mirwan-max/kira/releases/latest/download/kira-steps.apk';
+    // Opens Kira Steps with the code filled in; if it isn't installed, Chrome goes to the download instead.
+    const connect = k ? `intent://setup?key=${encodeURIComponent(k)}#Intent;scheme=kirasteps;package=io.github.mirwanmax.kirasteps;S.browser_fallback_url=${encodeURIComponent(apk)};end` : '';
+    const iphone = `<div class="card col gap8 srccard"><b>1. Copy your link</b>
           <span class="codebox">${esc(link)}</span>
           <button class="btn small green" data-a="copyStepLink">Copy link</button>
-          <small class="fine">This link is your private key. Anyone with it can change your step count, so don\u2019t share it.</small></div>
+          <small class="fine">This link is your private key. Anyone with it can change your step count, so don’t share it.</small></div>
         <div class="card col gap6 srccard"><b>2. Build the Shortcut (once, about 3 minutes)</b>
           <ol class="howto">
             <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it <b>Kira steps</b>.</li>
@@ -489,12 +487,35 @@
         <div class="card col gap6 srccard"><b>3. Make it run by itself</b>
           <ol class="howto">
             <li>In Shortcuts, open <b>Automation</b> → <b>+</b> → <b>Time of Day</b>.</li>
-            <li>Pick a time you\u2019re usually on your phone, like <b>9:00 pm</b>, <b>Daily</b>, then <b>Run Immediately</b>.</li>
+            <li>Pick a time you’re usually on your phone, like <b>9:00 pm</b>, <b>Daily</b>, then <b>Run Immediately</b>.</li>
             <li>Choose <b>Kira steps</b>. Add a second time, like 11:30 pm, to catch late walks.</li>
           </ol>
-          <small class="fine">iPhone keeps Health locked while the phone is locked, so a run at a locked moment may get nothing. You can always tap the Shortcut by hand, or add it to your Home Screen.</small></div>
-        <div class="card col gap8 srccard"><b>4. Check it worked</b>
-          <span>${last ? `Last sync: <b>${fmtN(db.days[last].stepsSync)} steps</b> for ${last === today() ? 'today' : esc(last)}, sent at ${esc(timeLabel(db.days[last].stepsAt))}.` : 'Nothing received yet. Run the Shortcut, then tap below.'}</span>
+          <small class="fine">iPhone keeps Health locked while the phone is locked, so a run at a locked moment may get nothing. You can always tap the Shortcut by hand, or add it to your Home Screen.</small></div>`;
+    const android = `<div class="card col gap8 srccard"><b>1. Install Kira Steps</b>
+          <span>A small free helper app. It reads your step total from Health Connect and sends it to Kira about once an hour.</span>
+          <a class="btn small green" href="${apk}">Download Kira Steps (.apk)</a>
+          <small class="fine">It isn’t on the Play Store yet, so Android will ask you to allow installing from your browser. Only download it from this button.</small></div>
+        <div class="card col gap8 srccard"><b>2. Connect it to Kira</b>
+          <a class="btn small chili" href="${connect}">Connect Kira Steps</a>
+          <span>This opens Kira Steps with your code filled in. Then tap <b>Allow step access</b> and turn on <b>Steps</b> and <b>Access data in the background</b>.</span>
+          <small class="fine">Button doesn’t open the app? Copy your link below and paste it in Kira Steps instead.</small>
+          <span class="codebox">${esc(link)}</span>
+          <button class="btn small ghost" data-a="copyStepLink">Copy link</button></div>
+        <div class="card col gap6 srccard"><b>Good to know</b>
+          <ul class="howto">
+            <li>On Android 13 or older, Kira Steps will ask you to install <b>Health Connect</b> from the Play Store first.</li>
+            <li>Samsung Health: open its <b>Settings → Health Connect</b> and allow it to share <b>Steps</b>.</li>
+            <li>Some phones only let it read steps while it’s open. Then open Kira Steps now and then, and it syncs straight away.</li>
+          </ul></div>`;
+    return `<div class="screen col">${topbar(back, 'Step sync')}
+      <div class="scroll pad col gap14">
+        <h2 class="display h2">Steps from your phone</h2>
+        <p class="lede">Kira is a website, so it can’t read your phone’s step counter by itself. A Shortcut (iPhone) or the Kira Steps helper (Android) sends today’s step total to Kira. Only that number is sent.</p>
+        <div class="grid2" role="tablist">${pill('iPhone', os === 'iphone', 'setStepOs', 'iphone')}${pill('Android', os === 'android', 'setStepOs', 'android')}</div>
+        ${!k ? `<button class="btn green" data-a="stepKeyNew">Start: make my sync link</button>`
+        : `${os === 'android' ? android : iphone}
+        <div class="card col gap8 srccard"><b>${os === 'android' ? '3' : '4'}. Check it worked</b>
+          <span>${last ? `Last sync: <b>${fmtN(db.days[last].stepsSync)} steps</b> for ${last === today() ? 'today' : esc(last)}, sent at ${esc(timeLabel(db.days[last].stepsAt))}.` : `Nothing received yet. ${os === 'android' ? 'Tap Sync now in Kira Steps' : 'Run the Shortcut'}, then tap below.`}</span>
           <button class="btn small ghost" data-a="checkSteps">Check for steps now</button></div>
         <p class="fine">Kira checks for new steps each time you open it. Steps you type in by hand stay until the next sync replaces them.</p>
         ${ui.confirmStepOff ? '<button class="btn chili" data-a="stepKeyOff">Tap again to turn off step sync</button>' : '<button class="linkbtn" data-a="stepOffAsk">Turn off step sync</button>'}`}
@@ -724,8 +745,9 @@
       else toast('Press and hold the link to copy it.');
     },
     checkSteps: () => syncSteps(true),
+    setStepOs: (v) => { ui.stepOs = v === 'android' ? 'android' : 'iphone'; render(); },
     stepOffAsk: () => { ui.confirmStepOff = true; render(); },
-    stepKeyOff: () => { delete db.settings.stepKey; ui.confirmStepOff = false; save(); toast('Step sync is off. Delete the Kira steps Shortcut on your iPhone too.'); go(ui.from === 'settings' ? 'settings' : 'dash'); }
+    stepKeyOff: () => { delete db.settings.stepKey; ui.confirmStepOff = false; save(); toast('Step sync is off. Also delete the Kira steps Shortcut (iPhone) or uninstall Kira Steps (Android).'); go(ui.from === 'settings' ? 'settings' : 'dash'); }
   };
 
   app.addEventListener('click', (e) => {
