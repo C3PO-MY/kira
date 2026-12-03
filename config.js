@@ -7,5 +7,5 @@
   Example: 'https://abcdefgh.supabase.co/functions/v1/identify-dish'
 */
 window.KIRA_CONFIG = {
-  AI_ENDPOINT: ''
+  AI_ENDPOINT: 'https://fhvedcqvyuqqnizhiccg.supabase.co/functions/v1/identify-dish'
 };
