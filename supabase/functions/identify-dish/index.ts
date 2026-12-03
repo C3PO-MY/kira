@@ -6,10 +6,10 @@
 // Secrets to set in Supabase (Edge Functions → Secrets):
 //   GEMINI_API_KEY   your key from https://aistudio.google.com/apikey
 //   ALLOWED_ORIGINS  your site, e.g. https://mirwan-max.github.io   (comma-separate several)
-//   GEMINI_MODEL     optional, defaults to gemini-2.5-flash
+//   GEMINI_MODEL     optional, defaults to gemini-3.5-flash-lite
 
 const KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash";
+const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "*").split(",").map((s) => s.trim()).filter(Boolean);
 
 function corsFor(origin: string | null): Record<string, string> {
