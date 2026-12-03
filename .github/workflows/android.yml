@@ -1,0 +1,39 @@
+name: Kira Steps (Android)
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk kira-steps.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kira-steps-v${{ github.run_number }}
+          name: Kira Steps 1.0.${{ github.run_number }}
+          body: |
+            Android companion for Kira. Reads your daily step total from Health Connect and sends it to Kira about once an hour.
+            Install: download kira-steps.apk on your Android phone and open it. Then in Kira open Settings → Step sync → Android.
+          files: kira-steps.apk
+          make_latest: true
