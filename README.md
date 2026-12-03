@@ -1,0 +1,85 @@
+# Kira — makan first, then move
+
+A free phone web app that logs Malaysian and Singaporean meals and shows each one as minutes of the sport you enjoy.
+
+- **Real calories** for 60 dishes and drinks from the Ministry of Health Malaysia calorie bank (Dec 2023) and a Singapore A*STAR study. Every dish shows its source in the app.
+- **Camera** works straight away (snap, then pick the dish). Turn on **AI photo recognition** with a free Google Gemini key (Part 2).
+- **Saves on the phone.** No accounts, no server, nothing to pay for.
+- Installs to the home screen and works offline.
+
+---
+
+## Part 1 — Put Kira online (free, about 10 minutes)
+
+1. Go to **github.com → New repository**. Name it `kira`, set it to **Public**, and click **Create repository**.
+2. On the new repo page, click **uploading an existing file**. Drag in **everything inside the `kira` folder** (including the `icons` and `supabase` folders). Click **Commit changes**.
+3. Open **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
+4. Wait 1–2 minutes. Your app is at `https://<your-github-name>.github.io/kira/`.
+5. On your phone, open that link:
+   - **iPhone (Safari):** Share → **Add to Home Screen**.
+   - **Android (Chrome):** ⋮ menu → **Add to Home screen** / **Install app**.
+
+That's a working app. The camera opens, you snap your plate, then tap the dish.
+
+---
+
+## Part 2 — Turn on AI photo recognition (free, about 15 minutes)
+
+The AI only *names* the dish. Calories always come from Kira's own table.
+
+**A. Get a free Gemini key**
+1. Go to **aistudio.google.com/apikey** and sign in with Google.
+2. Click **Create API key** and copy it. Keep it secret: never paste it into the app's files.
+
+**B. Create the function on Supabase** (you can reuse an existing Supabase project)
+1. Open your project at **supabase.com/dashboard → Edge Functions → Deploy a new function → Via Editor**.
+2. Name it `identify-dish`. Replace the sample code with everything in `supabase/functions/identify-dish/index.ts`. Click **Deploy**.
+3. Open the function's **Details / Settings** and turn **off** *Enforce JWT verification* (Verify JWT), so the app can call it without a login.
+4. Go to **Edge Functions → Secrets** and add:
+   - `GEMINI_API_KEY` = the key from step A
+   - `ALLOWED_ORIGINS` = `https://<your-github-name>.github.io` (so only your site can use your key)
+5. Copy the function URL. It looks like `https://abcdefgh.supabase.co/functions/v1/identify-dish`.
+
+   *No editor option?* Use the Supabase CLI instead: `supabase functions deploy identify-dish --no-verify-jwt`, then `supabase secrets set GEMINI_API_KEY=... ALLOWED_ORIGINS=https://<your-github-name>.github.io`.
+
+**C. Connect the app**
+1. On GitHub, open `config.js`, click the pencil, and paste the URL between the quotes:
+   `AI_ENDPOINT: 'https://abcdefgh.supabase.co/functions/v1/identify-dish'`
+2. Commit. Within a minute or two everyone's app uses AI recognition.
+   (You can also paste the URL on one phone only, under **Settings → AI photo recognition**.)
+
+**Good to know about the free tier:** Google's free Gemini tier has daily request limits and Google may use free-tier prompts and photos to improve its products. The app tells people this before they snap. If you outgrow the free limits, add billing in Google AI Studio; the code doesn't change.
+
+---
+
+## Adding or fixing dishes
+
+Open `dishes.js`. Each dish is one line:
+
+```js
+{ id: 'roti-telur', name: 'Roti Telur', aliases: ['roti telur', 'egg prata'], cat: 'bread', group: 'Mamak', icon: 'roti', serving: '1 piece · 135 g', kcal: 355, src: 'moh', ref: 'MFC' },
+```
+
+- `aliases` is what people type, including slang and typos.
+- `cat` picks the portion buttons and add-ons: `main`, `bread`, `snack`, `sate`, `drink`.
+- `icon` is one of: `nlag ckt nasgor kandar meegor cr laksa roti toast tt tehpeng kopi milo iced karipap kuih rice egg chicken sate`.
+- Only use calories from an official source, and set `src` to match.
+
+After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so installed apps pick up the change straight away.
+
+---
+
+## What's next (not free-tier friendly yet)
+
+- **Apple Health / Health Connect step sync** needs a native app (React Native / Expo or Flutter). For now people type in their steps.
+- **Accounts and syncing between phones** — your Supabase project can add this later.
+- **More dishes** — the MOH calorie bank has hundreds more rows to add.
+
+## Sources
+
+- Ministry of Health Malaysia, Nutrition Division — *Bank Kalori* (BeSS), Dec 2023.
+- Yeo P.L.Q. et al. (2021), *Energy Content and Nutrient Profiles of Frequently Consumed Meals in Singapore*, Foods 10(7):1659 (CC BY 4.0).
+- HealthHub (HPB Singapore) — sugar in kopi/teh orders.
+- Compendium of Physical Activities (2024 update) — MET values.
+
+Kira gives estimates for general wellness, not medical advice.
