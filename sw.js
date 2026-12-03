@@ -1,5 +1,5 @@
 /* Kira service worker: keeps the app working offline. Bump VERSION when you change files. */
-const VERSION = 'kira-v5';
+const VERSION = 'kira-v6';
 const CORE = ['./', 'index.html', 'app.js', 'dishes.js', 'icons.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

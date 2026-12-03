@@ -5,7 +5,11 @@
   AI photo recognition for everyone who opens the app. Leave it empty and the
   camera still works: people snap a photo and pick the dish from the list.
   Example: 'https://abcdefgh.supabase.co/functions/v1/identify-dish'
+
+  STEPS_ENDPOINT: the kira-steps function. An iPhone Shortcut sends today's
+  steps there and the app picks them up. Leave empty to hide iPhone step sync.
 */
 window.KIRA_CONFIG = {
-  AI_ENDPOINT: 'https://fhvedcqvyuqqnizhiccg.supabase.co/functions/v1/identify-dish'
+  AI_ENDPOINT: 'https://fhvedcqvyuqqnizhiccg.supabase.co/functions/v1/identify-dish',
+  STEPS_ENDPOINT: 'https://fhvedcqvyuqqnizhiccg.supabase.co/functions/v1/kira-steps'
 };

@@ -77,6 +77,35 @@
     if (floored) target = floor;
     return { bmr, base, goal: g, target, floored, floor };
   }
+  /* ---------------- iPhone step sync ---------------- */
+  const STEPS_EP = (CFG.STEPS_ENDPOINT || '').trim();
+  function makeStepKey() {
+    const abc = 'abcdefghijkmnpqrstuvwxyz23456789', a = new Uint8Array(24);
+    crypto.getRandomValues(a);
+    return 'kira-' + Array.from(a, (x) => abc[x % abc.length]).join('');
+  }
+  const stepLink = () => STEPS_EP + '?key=' + db.settings.stepKey + '&steps=';
+  function timeLabel(iso) { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); } catch (e) { return ''; } }
+  let syncing = false;
+  async function syncSteps(loud) {
+    if (!STEPS_EP || !db.settings.stepKey || syncing) return;
+    syncing = true;
+    try {
+      const r = await fetch(STEPS_EP + '?key=' + encodeURIComponent(db.settings.stepKey), { cache: 'no-store' });
+      if (!r.ok) throw new Error('status ' + r.status);
+      const j = await r.json(); let changed = 0, latest = null;
+      Object.keys(j.days || {}).forEach((k) => {
+        const v = j.days[k], dd = day(k);
+        if (!latest || k > latest.k) latest = { k, v };
+        // A new number from the iPhone replaces the day's steps. A number typed by hand stays until the next sync.
+        if (dd.stepsSync !== v.steps || dd.stepsAt !== v.at) { if (dd.stepsSync !== v.steps) dd.steps = v.steps; dd.stepsSync = v.steps; dd.stepsAt = v.at; changed++; }
+      });
+      db.settings.stepsChecked = new Date().toISOString();
+      save(); if (changed || ui.screen === 'stepsync') render();
+      if (loud) toast(latest ? `Last sync: ${fmtN(latest.v.steps)} steps (${latest.k === today() ? 'today' : latest.k}) at ${timeLabel(latest.v.at)}` : 'Nothing from your iPhone yet. Run the Shortcut, then check again.');
+    } catch (e) { if (loud) toast("Couldn't reach the step sync. Check your internet and try again."); }
+    finally { syncing = false; }
+  }
   function stepsKcal(steps, w) { return Math.round(steps * 0.04 * w / 70); }
 
   /* ---------------- ui state ---------------- */
@@ -236,7 +265,7 @@
           <div class="card stepcard">
             <span class="sicon">${ICON.sync}</span>
             ${ui.editSteps ? `<label class="col grow gap4"><small>Steps ${isToday ? 'today' : 'that day'}</small><input id="stepsIn" type="number" inputmode="numeric" min="0" max="100000" value="${t.dd.steps || ''}" placeholder="e.g. 6500"></label><button class="btn small green" data-a="saveSteps">Save</button>`
-              : `<span class="col grow"><b>${fmtN(t.dd.steps || 0)} steps · ${fmtN(t.sk)} kcal</b><small>Type in from your phone's step counter</small></span><button class="btn small ghost" data-a="editSteps">Edit</button>`}
+              : `<span class="col grow"><b>${fmtN(t.dd.steps || 0)} steps · ${fmtN(t.sk)} kcal</b>${t.dd.stepsAt && t.dd.stepsSync === t.dd.steps ? `<small>From your iPhone · synced ${esc(timeLabel(t.dd.stepsAt))}</small>` : `<small>Type in from your phone's step counter</small>`}${STEPS_EP && !db.settings.stepKey ? '<button class="linkbtn left" data-a="openStepSync">Sync from iPhone</button>' : ''}</span><button class="btn small ghost" data-a="editSteps">Edit</button>`}
           </div>
           <div class="sechead"><span class="display">Makan ${isToday ? 'today' : ''}</span><small>in ${esc(top.name.toLowerCase())} minutes</small></div>
           <div class="card list">${meals || '<p class="empty">Nothing logged yet. Tap Log meal to start.</p>'}</div>
@@ -413,6 +442,9 @@
         <p class="lede">${aiEndpoint() ? 'On. Photos go to your AI function to guess the dish.' : 'Off. Paste your Supabase function URL to turn it on for this phone.'}</p>
         <label class="col gap6"><span class="label">Function URL</span><input id="epIn" class="textin" type="url" placeholder="https://xxxx.supabase.co/functions/v1/identify-dish" value="${esc(ep)}"></label>
         <button class="btn small green" data-a="saveEndpoint">Save URL</button>
+        ${STEPS_EP ? `<h2 class="display h2">iPhone step sync</h2>
+        <p class="lede">${db.settings.stepKey ? 'On. Your iPhone sends steps to Kira through a Shortcut.' : 'Let an iPhone Shortcut send your Apple Health steps to Kira, so you don\u2019t type them in.'}</p>
+        <button class="btn ghost" data-a="openStepSync">${db.settings.stepKey ? 'Step sync settings' : 'Set up iPhone step sync'}</button>` : ''}
         <h2 class="display h2">Your data</h2>
         <p class="lede">Everything is saved only on this phone.</p>
         <button class="btn ghost" data-a="exportData">Download my data (.json)</button>
@@ -420,6 +452,46 @@
         <button class="linkbtn" data-a="openSources">Sources &amp; disclaimer</button>
       </div>
       <div class="foot"><button class="btn green" data-a="saveSettings">Save &amp; back</button></div></div>`;
+  };
+
+  S.stepsync = () => {
+    const k = db.settings.stepKey, link = k ? stepLink() : '';
+    const back = ui.from === 'settings' ? 'openSettings' : 'goDash';
+    const last = Object.keys(db.days).filter((d) => db.days[d].stepsAt).sort().pop();
+    return `<div class="screen col">${topbar(back, 'iPhone step sync')}
+      <div class="scroll pad col gap14">
+        <h2 class="display h2">Steps from Apple Health</h2>
+        <p class="lede">Kira is a website, so it can\u2019t read Apple Health by itself. A Shortcut on your iPhone can: it adds up today\u2019s steps and sends the number to Kira. Only that one number is sent.</p>
+        ${!k ? `<button class="btn green" data-a="stepKeyNew">Start: make my sync link</button>
+        <p class="fine">On Android? Type your steps in on the home screen for now. Automatic sync on Android needs Kira as an installed app.</p>`
+        : `<div class="card col gap8 srccard"><b>1. Copy your link</b>
+          <span class="codebox">${esc(link)}</span>
+          <button class="btn small green" data-a="copyStepLink">Copy link</button>
+          <small class="fine">This link is your private key. Anyone with it can change your step count, so don\u2019t share it.</small></div>
+        <div class="card col gap6 srccard"><b>2. Build the Shortcut (once, about 3 minutes)</b>
+          <ol class="howto">
+            <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it <b>Kira steps</b>.</li>
+            <li>Add <b>Find Health Samples</b>. Set the type to <b>Steps</b>, then <b>Add Filter</b> → <b>Start Date</b> <b>is today</b>.</li>
+            <li>Add <b>Calculate Statistics</b> and choose <b>Sum</b>.</li>
+            <li>Add <b>Text</b>. Paste your link, then tap <b>Statistics</b> in the bar above the keyboard so it sits right after <b>steps=</b>.</li>
+            <li>Add <b>Get Contents of URL</b>.</li>
+            <li>Add <b>Show Notification</b> with <b>Contents of URL</b>, so you see “Kira got … steps”.</li>
+            <li>Tap ▶ to run it. Allow Health access and allow it to connect when asked.</li>
+          </ol>
+          <small class="fine">Wear an Apple Watch and the number looks about double? In step 2, add a second filter: <b>Source</b> <b>is</b> your watch.</small></div>
+        <div class="card col gap6 srccard"><b>3. Make it run by itself</b>
+          <ol class="howto">
+            <li>In Shortcuts, open <b>Automation</b> → <b>+</b> → <b>Time of Day</b>.</li>
+            <li>Pick a time you\u2019re usually on your phone, like <b>9:00 pm</b>, <b>Daily</b>, then <b>Run Immediately</b>.</li>
+            <li>Choose <b>Kira steps</b>. Add a second time, like 11:30 pm, to catch late walks.</li>
+          </ol>
+          <small class="fine">iPhone keeps Health locked while the phone is locked, so a run at a locked moment may get nothing. You can always tap the Shortcut by hand, or add it to your Home Screen.</small></div>
+        <div class="card col gap8 srccard"><b>4. Check it worked</b>
+          <span>${last ? `Last sync: <b>${fmtN(db.days[last].stepsSync)} steps</b> for ${last === today() ? 'today' : esc(last)}, sent at ${esc(timeLabel(db.days[last].stepsAt))}.` : 'Nothing received yet. Run the Shortcut, then tap below.'}</span>
+          <button class="btn small ghost" data-a="checkSteps">Check for steps now</button></div>
+        <p class="fine">Kira checks for new steps each time you open it. Steps you type in by hand stay until the next sync replaces them.</p>
+        ${ui.confirmStepOff ? '<button class="btn chili" data-a="stepKeyOff">Tap again to turn off step sync</button>' : '<button class="linkbtn" data-a="stepOffAsk">Turn off step sync</button>'}`}
+      </div></div>`;
   };
 
   S.sources = () => `<div class="screen col">${topbar(ui.from === 'settings' ? 'openSettings' : 'goDash', 'Sources')}
@@ -566,7 +638,18 @@
     },
     resetAsk: () => { ui.confirmReset = true; render(); },
     resetAll: () => { localStorage.removeItem(LS_KEY); db = load(); ui.draft = { goal: 'lose', sex: 'f', age: 28, height: 160, weight: 62, picks: ['badminton', 'walk', 'swim'] }; ui.confirmReset = false; go('welcome'); },
-    openSources: () => { ui.from = ui.screen; go('sources'); }
+    openSources: () => { ui.from = ui.screen; go('sources'); },
+    openStepSync: () => { ui.from = ui.screen; ui.confirmStepOff = false; go('stepsync'); },
+    stepKeyNew: () => { db.settings.stepKey = makeStepKey(); save(); render(); },
+    copyStepLink: () => {
+      const link = stepLink();
+      const done = () => toast('Link copied. Paste it into the Shortcut\u2019s Text action.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => toast('Press and hold the link to copy it.'));
+      else toast('Press and hold the link to copy it.');
+    },
+    checkSteps: () => syncSteps(true),
+    stepOffAsk: () => { ui.confirmStepOff = true; render(); },
+    stepKeyOff: () => { delete db.settings.stepKey; ui.confirmStepOff = false; save(); toast('Step sync is off. Delete the Kira steps Shortcut on your iPhone too.'); go(ui.from === 'settings' ? 'settings' : 'dash'); }
   };
 
   app.addEventListener('click', (e) => {
@@ -585,6 +668,8 @@
   });
 
   render();
+  syncSteps(false);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSteps(false); });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
