@@ -49,6 +49,15 @@
     return dp[a.length][b.length];
   }
   function aiEndpoint() { return (db.settings.aiEndpoint || CFG.AI_ENDPOINT || '').trim(); }
+  function deviceId() {
+    let id = '';
+    try { id = localStorage.getItem('kira.device') || ''; } catch (e) { /* ignore */ }
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem('kira.device', id); } catch (e) { /* ignore */ }
+    }
+    return id;
+  }
 
   function budget(p) {
     const bmr = Math.round(10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'm' ? 5 : -161));
@@ -281,7 +290,8 @@
       let status = '';
       if (a.state === 'busy') status = '<div class="aistat pulse">Tupat is checking your plate…</div>';
       else if (a.state === 'done' && !a.isFood) status = '<div class="aistat">Tupat can’t see food in this photo. Pick it below.</div>';
-      else if (a.state === 'done' && a.matches.length) status = `<div class="aires"><span class="label">Tupat thinks it’s…</span>${a.matches.map((m) => { const d = dishById[m.id]; return d ? `<button class="aimatch" data-a="pickDish" data-v="${d.id}"><span class="dicon small">${food(d.icon, 30)}</span><b class="grow">${esc(d.name)}</b><small>${Math.round((m.confidence || 0) * 100)}%</small></button>` : ''; }).join('')}<small class="fine">Not right? Search below.</small></div>`;
+      else if (a.state === 'done' && a.matches.length) status = `<div class="aires"><span class="label">Tupat thinks it’s…</span>${a.matches.map((m) => { const d = dishById[m.id]; return d ? `<button class="aimatch" data-a="pickDish" data-v="${d.id}"><span class="dicon small">${food(d.icon, 30)}</span><b class="grow">${esc(d.name)}</b><small>${Math.round((m.confidence || 0) * 100)}%</small></button>` : ''; }).join('')}<small class="fine">Not right? Search below.${a.remaining != null ? ` · ${a.remaining} photo guess${a.remaining === 1 ? '' : 'es'} left today` : ''}</small></div>`;
+      else if (a.state === 'limit') status = `<div class="aistat">You’ve used today’s ${a.limit || 10} free photo guesses. Pick the dish below. Tupat’s back tomorrow!</div>`;
       else if (a.state === 'error') status = `<div class="aistat">${esc(a.msg || 'Couldn’t reach the AI.')} Pick it below.</div>`;
       else if (a.state === 'off') status = '<div class="aistat">Photo added. Now pick the dish below.</div>';
       panel = `<div class="photo"><img src="${ui.photo}" alt="Your meal photo"><button class="retake" data-a="snap">Retake</button></div>${status}`;
@@ -448,12 +458,13 @@
       const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(ep, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
-        body: JSON.stringify({ image: ui.photo.split(',')[1], mime: 'image/jpeg', dishes: D.map((d) => ({ id: d.id, name: d.name, aliases: d.aliases.slice(0, 3) })) })
+        body: JSON.stringify({ image: ui.photo.split(',')[1], mime: 'image/jpeg', deviceId: deviceId(), dishes: D.map((d) => ({ id: d.id, name: d.name, aliases: d.aliases.slice(0, 3) })) })
       });
       clearTimeout(to);
       const j = await r.json().catch(() => ({}));
+      if (r.status === 429 && j.error === 'daily_limit') { ui.ai = { state: 'limit', matches: [], isFood: true, msg: '', limit: j.limit }; if (ui.screen === 'log') render(); return; }
       if (!r.ok) throw new Error(j.error === 'gemini_error' && j.status === 429 ? 'The free AI limit is used up for now.' : 'The AI didn’t answer.');
-      ui.ai = { state: 'done', matches: (j.matches || []).filter((m) => dishById[m.id]).slice(0, 3), isFood: j.isFood !== false, msg: '' };
+      ui.ai = { state: 'done', matches: (j.matches || []).filter((m) => dishById[m.id]).slice(0, 3), isFood: j.isFood !== false, msg: '', remaining: typeof j.remaining === 'number' ? j.remaining : null };
     } catch (e) {
       ui.ai = { state: 'error', matches: [], isFood: true, msg: e.name === 'AbortError' ? 'The AI took too long.' : (e.message || 'Couldn’t reach the AI.') };
     }

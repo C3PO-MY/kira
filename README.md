@@ -42,6 +42,10 @@ The AI only *names* the dish. Calories always come from Kira's own table.
 
    *No editor option?* Use the Supabase CLI instead: `supabase functions deploy identify-dish --no-verify-jwt`, then `supabase secrets set GEMINI_API_KEY=... ALLOWED_ORIGINS=https://<your-github-name>.github.io`.
 
+**B2. Turn on the daily limit** (10 photo guesses per phone per day)
+1. In Supabase, open **SQL Editor → New query**, paste everything in `supabase/setup.sql`, and click **Run**.
+2. Optional: add a secret `KIRA_DAILY_LIMIT` to change the number (default 10).
+
 **C. Connect the app**
 1. On GitHub, open `config.js`, click the pencil, and paste the URL between the quotes:
    `AI_ENDPOINT: 'https://abcdefgh.supabase.co/functions/v1/identify-dish'`
@@ -83,3 +87,5 @@ After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so instal
 - Compendium of Physical Activities (2024 update) — MET values.
 
 Kira gives estimates for general wellness, not medical advice.
+
+© 2026 mirwan-max. All rights reserved. See LICENSE.
