@@ -10,8 +10,15 @@
   const GROUPS = {
     Hawker: { bg: '#FBE3DC', fg: '#9C2A14' }, Mamak: { bg: '#F1E2D2', fg: '#6B4423' }, Kopitiam: { bg: '#FCEFC7', fg: '#6E5200' },
     Kuih: { bg: '#FBE1E8', fg: '#8E2E4D' }, Malay: { bg: '#DDEFE2', fg: '#14502C' },
-    Indonesia: { bg: '#FDE2E4', fg: '#A4161A' }
+    Indonesia: { bg: '#FDE2E4', fg: '#A4161A' },
+    "McDonald's": { bg: '#FFF0B8', fg: '#A11B12' }, KFC: { bg: '#FBDCDC', fg: '#9E1B1B' }, Marrybrown: { bg: '#FDE6D2', fg: '#9A3B0C' },
+    'Pizza Hut': { bg: '#F9DEDA', fg: '#8E1C14' }, 'Burger King': { bg: '#FCE7CF', fg: '#7A3A12' }, 'A&W': { bg: '#F6E1D3', fg: '#7B2F12' },
+    '4Fingers': { bg: '#E7E2DC', fg: '#2A1A12' }, "Domino's": { bg: '#DCE8F6', fg: '#0B4B8C' }
   };
+  // Chain items come as served: count-based portions, no kuah/sweetness/tambah options.
+  const kind = (d) => (d.chain ? (d.cat === 'slice' ? 'slice' : 'item') : d.cat);
+  const COUNTRIES = window.KIRA_COUNTRIES || [], CHAINS = window.KIRA_CHAINS || [];
+  const inFilter = (d) => (ui.country === 'all' || d.country.indexOf(ui.country) >= 0) && (ui.country !== 'FF' || !ui.chain || d.chain === ui.chain);
   const GOALS = [{ id: 'lose', label: 'Lose', name: 'lose weight', adj: -400 }, { id: 'maintain', label: 'Maintain', name: 'maintain', adj: 0 }, { id: 'gain', label: 'Gain', name: 'gain weight', adj: 300 }];
   const DURS = [10, 15, 20, 30, 45, 60, 90];
   const LS_KEY = 'kira.v1';
@@ -77,7 +84,7 @@
   const ui = {
     screen: db.profile ? 'dash' : 'welcome',
     draft: db.profile ? Object.assign({}, db.profile) : { goal: 'lose', sex: 'f', age: 28, height: 160, weight: 62, picks: ['badminton', 'walk', 'swim'] },
-    view: today(), query: '', photo: null, thumb: null, ai: { state: 'idle', matches: [], isFood: true, msg: '' },
+    view: today(), query: '', country: 'all', chain: '', photo: null, thumb: null, ai: { state: 'idle', matches: [], isFood: true, msg: '' },
     sel: null, last: null, act: { id: 'badminton', intense: false, dur: 60 }, banner: '', undo: null,
     logStart: 0, editSteps: false, confirmReset: false, from: 'dash'
   };
@@ -247,7 +254,7 @@
   function searchResults(q) {
     q = q.trim().toLowerCase();
     if (!q) return null;
-    return D.map((d) => {
+    return D.filter(inFilter).map((d) => {
       const nm = d.name.toLowerCase(), terms = [nm].concat(d.aliases);
       let score = 99, hit = '';
       terms.forEach((t) => {
@@ -266,20 +273,22 @@
     const g = GROUPS[d.group] || GROUPS.Malay;
     return `<button class="drow" data-a="pickDish" data-v="${d.id}">
       <span class="dicon" style="background:${g.bg}">${food(d.icon, 38)}</span>
-      <span class="col grow min0"><b>${esc(d.name)}</b><span class="row gap6 wrap"><span class="gchip" style="background:${g.bg};color:${g.fg}">${esc(d.group)}</span><small>${esc(d.serving)}</small></span>${hit ? `<small class="hit">Matched “${esc(hit)}”</small>` : ''}</span>
+      <span class="col grow min0"><b>${esc(d.name)}</b><span class="row gap6 wrap"><span class="gchip" style="background:${g.bg};color:${g.fg}">${esc(d.group)}</span><small>${esc(d.serving)}</small>${d.src === 'est' ? '<span class="gchip est">Not official</span>' : ''}</span>${hit ? `<small class="hit">Matched “${esc(hit)}”</small>` : ''}</span>
       <b class="nowrap">${fmtN(d.kcal)} kcal</b></button>`;
   }
   function resultsHTML() {
     const res = searchResults(ui.query);
     if (res) {
-      if (!res.length) return `<p class="empty">No dish matches “${esc(ui.query)}” yet. Try another spelling.</p>`;
+      if (!res.length) return `<p class="empty">No dish matches “${esc(ui.query)}”${ui.country !== 'all' ? ' in this tab. Try All' : ' yet. Try another spelling'}.</p>`;
       return `<span class="label up">${res.length} match${res.length === 1 ? '' : 'es'}</span>` + res.map((r) => dishRow(r.d, r.hit)).join('');
     }
     const recent = [];
     Object.keys(db.days).sort().reverse().forEach((k) => db.days[k].meals.slice().reverse().forEach((m) => { if (m.dishId && recent.indexOf(m.dishId) < 0 && dishById[m.dishId]) recent.push(m.dishId); }));
-    const rec = recent.slice(0, 6).map((id) => dishById[id]);
-    const pop = D.filter((d) => rec.indexOf(d) < 0);
-    return (rec.length ? `<span class="label up">Recent</span>${rec.map((d) => dishRow(d)).join('')}` : '') + `<span class="label up">All dishes</span>${pop.map((d) => dishRow(d)).join('')}`;
+    const rec = ui.country === 'all' ? recent.slice(0, 6).map((id) => dishById[id]) : [];
+    const pop = D.filter((d) => rec.indexOf(d) < 0 && inFilter(d));
+    const head = ui.country === 'all' ? 'All dishes' : ui.country === 'FF' ? (ui.chain || 'All chains') : (COUNTRIES.find((c) => c.id === ui.country) || {}).label;
+    const est = ui.country === 'FF' && pop.some((d) => d.src === 'est') ? `<small class="fine">Dishes marked “Not official” use rough numbers because that chain doesn’t publish Malaysian calories.</small>` : '';
+    return (rec.length ? `<span class="label up">Recent</span>${rec.map((d) => dishRow(d)).join('')}` : '') + `<span class="label up">${esc(head)} · ${pop.length}</span>${est}${pop.map((d) => dishRow(d)).join('')}`;
   }
 
   S.log = () => {
@@ -304,17 +313,19 @@
           ${ep && !has ? '<p class="fine center">Photos are sent to Google Gemini to identify the dish, then discarded by Kira.</p>' : ''}
           <label class="label" for="q">Or search, slang welcome</label>
           <div class="searchbox">${ICON.search}<input id="q" type="search" autocomplete="off" placeholder="ckt, nasgor, teh peng…" value="${esc(ui.query)}" data-in="query"></div>
-          ${ui.query ? '' : `<div class="row gap8 wrap">${['ckt', 'nasgor', 'roti', 'bakso', 'teh tarik', 'nlag'].map((c) => `<button class="chip" data-a="quick" data-v="${c}">${c}</button>`).join('')}</div>`}
+          ${ui.query ? '' : `<div class="row gap8 wrap">${['ckt', 'nasgor', 'roti', 'bakso', 'teh tarik', 'big mac'].map((c) => `<button class="chip" data-a="quick" data-v="${c}">${c}</button>`).join('')}</div>`}
         </div>
+        <div class="tabs" role="tablist" aria-label="Filter by country">${COUNTRIES.map((c) => `<button class="tab${ui.country === c.id ? ' on' : ''}" role="tab" aria-selected="${ui.country === c.id}" data-a="setCountry" data-v="${c.id}">${c.id === 'all' || c.id === 'FF' ? '' : `<span class="flag f${c.id}"></span>`}${esc(c.label)}</button>`).join('')}</div>
+        ${ui.country === 'FF' ? `<div class="tabs sub">${[''].concat(CHAINS).map((ch) => `<button class="chip${ui.chain === ch ? ' on' : ''}" data-a="setChain" data-v="${esc(ch)}">${esc(ch || 'All chains')}</button>`).join('')}</div>` : ''}
         <div class="pad col" id="results">${resultsHTML()}</div>
       </div></div>`;
   };
 
   function selCalc() {
     const s = ui.sel, d = dishById[s.dishId];
-    const portions = PORT[d.cat] || PORT.main, p = portions[s.pIdx] || portions[0];
-    const mods = MODS[d.cat] || null, md = mods ? mods.opts[s.mIdx] : null;
-    const adds = (ADDS[d.cat] || []).filter((x) => s.adds.indexOf(x.id) >= 0);
+    const portions = PORT[kind(d)] || PORT.main, p = portions[s.pIdx] || portions[0];
+    const mods = MODS[kind(d)] || null, md = mods ? mods.opts[s.mIdx] : null;
+    const adds = (ADDS[kind(d)] || []).filter((x) => s.adds.indexOf(x.id) >= 0);
     const base = Math.round(d.kcal * p.m);
     const addK = adds.reduce((t, x) => t + x.d, 0);
     const total = Math.max(5, base + (md ? md.d : 0) + addK);
@@ -329,7 +340,7 @@
     return `<div class="screen col">${topbar('backToLog', 'Quick adjust')}
       <div class="scroll pad col gap18">
         <div class="col center"><div class="bigicon">${ui.photo && ui.sel.fromPhoto ? `<img src="${ui.photo}" alt="">` : food(d.icon, 74)}</div>
-          <div class="stall"><div class="stallin"><small>${esc(d.group)} stall</small><span class="display">${esc(d.name)}</span><small>${esc(d.serving)}</small></div></div></div>
+          <div class="stall"><div class="stallin"><small>${esc(d.chain || d.group + ' stall')}</small><span class="display">${esc(d.name)}</span><small>${esc(d.serving)}</small></div></div></div>
         <div class="card col gap6 calbox">
           <div class="row gap6 base"><span class="display calnum">${fmtN(c.total)}</span><span class="unit">kcal</span></div>
           <small class="mono">${parts.join(' ')} = ${fmtN(c.total)} kcal</small>
@@ -338,7 +349,7 @@
         </div>
         <div class="col gap10"><span class="label">Portion</span><div class="grid3">${c.portions.map((p, i) => pill(p.label, i === ui.sel.pIdx, 'setPortion', i, '×' + p.m)).join('')}</div></div>
         ${c.mods ? `<div class="col gap10"><span class="label">${esc(c.mods.title)}</span><div class="grid2">${c.mods.opts.map((o, i) => pill(o.label, i === ui.sel.mIdx, 'setMod', i, (o.d > 0 ? '+' : o.d < 0 ? '−' : '±') + Math.abs(o.d) + ' kcal')).join('')}</div>${c.md && c.md.note ? `<small class="fine">${esc(c.md.label)}: ${esc(c.md.note)}</small>` : ''}</div>` : ''}
-        ${(ADDS[d.cat] || []).length ? `<div class="col gap10"><span class="label">Tambah (MOH values)</span><div class="row gap8 wrap">${ADDS[d.cat].map((x) => `<button class="chip${ui.sel.adds.indexOf(x.id) >= 0 ? ' on' : ''}" data-a="toggleAdd" data-v="${x.id}" aria-pressed="${ui.sel.adds.indexOf(x.id) >= 0}">${esc(x.label)} · ${x.d}</button>`).join('')}</div></div>` : ''}
+        ${(ADDS[kind(d)] || []).length ? `<div class="col gap10"><span class="label">Tambah (MOH values)</span><div class="row gap8 wrap">${ADDS[kind(d)].map((x) => `<button class="chip${ui.sel.adds.indexOf(x.id) >= 0 ? ' on' : ''}" data-a="toggleAdd" data-v="${x.id}" aria-pressed="${ui.sel.adds.indexOf(x.id) >= 0}">${esc(x.label)} · ${x.d}</button>`).join('')}</div></div>` : ''}
         <p class="fine">Restaurant portions vary. Treat these as good estimates, not exact counts.</p>
       </div>
       <div class="foot"><button class="btn chili" data-a="saveMeal">Log it · ${fmtN(c.total)} kcal</button></div></div>`;
@@ -414,7 +425,7 @@
   S.sources = () => `<div class="screen col">${topbar(ui.from === 'settings' ? 'openSettings' : 'goDash', 'Sources')}
     <div class="scroll pad col gap14">
       <h2 class="display h2">Where the numbers come from</h2>
-      ${['moh', 'astar', 'tkpi', 'built', 'healthhub', 'compendium'].map((k) => `<div class="card col gap4 srccard"><b>${esc(SRC[k].short)}</b><span>${esc(SRC[k].long)}</span><a href="${SRC[k].url}" target="_blank" rel="noopener">Open source</a></div>`).join('')}
+      ${['moh', 'astar', 'tkpi', 'built', 'mcd', 'est', 'healthhub', 'compendium'].map((k) => `<div class="card col gap4 srccard"><b>${esc(SRC[k].short)}</b><span>${esc(SRC[k].long)}</span><a href="${SRC[k].url}" target="_blank" rel="noopener">Open source</a></div>`).join('')}
       <div class="card col gap6 srccard"><b>How Kira calculates</b>
         <span>Meal = standard serving kcal × portion + sweetness/kuah adjustment + add-ons.</span>
         <span>Exercise minutes = meal kcal ÷ (MET × 3.5 × your weight ÷ 200).</span>
@@ -459,7 +470,7 @@
       const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(ep, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
-        body: JSON.stringify({ image: ui.photo.split(',')[1], mime: 'image/jpeg', deviceId: deviceId(), dishes: D.map((d) => ({ id: d.id, name: d.name, aliases: d.aliases.slice(0, 3) })) })
+        body: JSON.stringify({ image: ui.photo.split(',')[1], mime: 'image/jpeg', deviceId: deviceId(), dishes: D.map((d) => ({ id: d.id, name: d.chain ? d.chain + ' ' + d.name : d.name, aliases: d.aliases.slice(0, 3) })) })
       });
       clearTimeout(to);
       const j = await r.json().catch(() => ({}));
@@ -495,10 +506,12 @@
     openLog: () => { ui.query = ''; ui.photo = null; ui.thumb = null; ui.ai = { state: 'idle', matches: [], isFood: true, msg: '' }; ui.logStart = Date.now(); ui.banner = ''; ui.undo = null; go('log'); },
     snap: () => cam.click(),
     quick: (v) => { ui.query = v; render(); },
+    setCountry: (v) => { ui.country = v; ui.chain = ''; render(); },
+    setChain: (v) => { ui.chain = v; render(); },
     pickDish: (id) => {
       const d = dishById[id]; if (!d) return;
-      const mods = MODS[d.cat];
-      ui.sel = { dishId: id, pIdx: d.cat === 'main' || d.cat === 'drink' || d.cat === 'sate' ? 1 : 0, mIdx: mods ? mods.def : 0, adds: [], fromPhoto: !!ui.photo };
+      const k = kind(d), mods = MODS[k];
+      ui.sel = { dishId: id, pIdx: k === 'main' || k === 'drink' || k === 'sate' ? 1 : 0, mIdx: mods ? mods.def : 0, adds: [], fromPhoto: !!ui.photo };
       go('cal');
     },
     backToLog: () => go('log'),

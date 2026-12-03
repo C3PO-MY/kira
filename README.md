@@ -2,7 +2,8 @@
 
 A free phone web app that logs Malaysian and Singaporean meals and shows each one as minutes of the sport you enjoy.
 
-- **Real calories** for 83 Malaysian, Singaporean and Indonesian dishes and drinks from the Ministry of Health Malaysia calorie bank (Dec 2023), a Singapore A*STAR study and Indonesia's food composition table (TKPI 2017). Every dish shows its source in the app.
+- **Real calories** for 83 Malaysian, Singaporean and Indonesian dishes and drinks from the Ministry of Health Malaysia calorie bank (Dec 2023), a Singapore A*STAR study and Indonesia's food composition table (TKPI 2017), plus 57 fast-food items from 8 chains. Every dish shows its source in the app.
+- **Tabs by country** (Malaysia, Singapore, Indonesia) and a **Fast food** tab with one chip per chain.
 - **Camera** works straight away (snap, then pick the dish). Turn on **AI photo recognition** with a free Google Gemini key (Part 2).
 - **Saves on the phone.** No accounts, no server, nothing to pay for.
 - Installs to the home screen and works offline.
@@ -85,6 +86,8 @@ After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so instal
 - Yeo P.L.Q. et al. (2021), *Energy Content and Nutrient Profiles of Frequently Consumed Meals in Singapore*, Foods 10(7):1659 (CC BY 4.0).
 - HealthHub (HPB Singapore) — sugar in kopi/teh orders.
 - Tabel Komposisi Pangan Indonesia 2017, Kementerian Kesehatan RI (panganku.org) — per 100 g, multiplied by a typical portion.
+- McDonald's Malaysia menu pages (mcdonalds.com.my, nutrition as of Oct 2020). KFC, Marrybrown and Pizza Hut items come from the MOH calorie bank's brand rows.
+- Burger King, A&W, 4Fingers and Domino's don't publish Malaysian calories. Their items are marked **Not official** in the app and use overseas or food-tracker figures (each item says which).
 - Compendium of Physical Activities (2024 update) — MET values.
 
 Kira gives estimates for general wellness, not medical advice.

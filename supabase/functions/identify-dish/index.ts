@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
     .map((d) => `${d.id}: ${d.name}${d.aliases?.length ? ` (${d.aliases.slice(0, 3).join(", ")})` : ""}`)
     .join("\n");
 
-  const prompt = `You identify Malaysian, Singaporean and Indonesian hawker, mamak, kopitiam, warung and kuih food in a photo.
+  const prompt = `You identify Malaysian, Singaporean and Indonesian hawker, mamak, kopitiam, warung and kuih food, plus fast food from chains in Malaysia (McDonald's, KFC, Marrybrown, Pizza Hut, Burger King, A&W, 4Fingers, Domino's). For fast food, match the chain from packaging or branding when visible in a photo.
 Choose ONLY from this list. Answer with ids exactly as written:
 ${list}
 

@@ -108,14 +108,102 @@ window.KIRA_DISHES = [
   { id: 'milo-o', name: 'Milo O', aliases: ['milo o', 'milo kosong'], cat: 'drink', group: 'Kopitiam', icon: 'milo', serving: '1 cup · 200 ml', kcal: 80, src: 'moh', ref: 'NP' },
   { id: 'sirap-bandung', name: 'Sirap Bandung', aliases: ['bandung', 'air bandung', 'sirap bandung', 'bandung ais'], cat: 'drink', group: 'Kopitiam', icon: 'iced', serving: '1 glass · 250 ml', kcal: 125, src: 'moh', ref: 'NP' },
   { id: 'sirap-limau', name: 'Sirap Limau', aliases: ['sirap limau', 'sirap ais'], cat: 'drink', group: 'Kopitiam', icon: 'iced', serving: '1 glass · 250 ml', kcal: 144, src: 'moh', ref: 'NP' },
-  { id: 'air-limau', name: 'Air Limau', aliases: ['limau ais', 'air limau', 'lime juice', 'limau'], cat: 'drink', group: 'Kopitiam', icon: 'iced', serving: '1 glass · 250 ml', kcal: 31, src: 'moh', ref: 'NP' }
+  { id: 'air-limau', name: 'Air Limau', aliases: ['limau ais', 'air limau', 'lime juice', 'limau'], cat: 'drink', group: 'Kopitiam', icon: 'iced', serving: '1 glass · 250 ml', kcal: 31, src: 'moh', ref: 'NP' },
+
+  // ---------- Fast food ----------
+  // McDonald's: McDonald's Malaysia menu pages (nutrition as of Oct 2020). KFC, Marrybrown, Pizza Hut: MOH Bank Kalori brand rows.
+  // Burger King, A&W, 4Fingers, Domino's: no Malaysian figures published, so these are rough numbers (each `note` says where from).
+  { id: 'mcd-big-mac', name: 'Big Mac', chain: "McDonald's", aliases: ['big mac', 'bigmac', 'mcd big mac'], cat: 'main', icon: 'burger', serving: '1 burger · 210 g', kcal: 491, src: 'mcd' },
+  { id: 'mcd-mcchicken', name: 'McChicken', chain: "McDonald's", aliases: ['mcchicken', 'mc chicken'], cat: 'main', icon: 'burger', serving: '1 burger · 173 g', kcal: 418, src: 'mcd' },
+  { id: 'mcd-spicy-deluxe', name: 'Spicy Chicken McDeluxe', chain: "McDonald's", aliases: ['mcdeluxe', 'spicy chicken mcdeluxe', 'mcspicy', 'scmd'], cat: 'main', icon: 'burger', serving: '1 burger · 213 g', kcal: 531, src: 'mcd' },
+  { id: 'mcd-cheeseburger', name: 'Cheeseburger', chain: "McDonald's", aliases: ['cheeseburger', 'mcd cheeseburger'], cat: 'main', icon: 'burger', serving: '1 burger · 117 g', kcal: 297, src: 'mcd' },
+  { id: 'mcd-double-cheese', name: 'Double Cheeseburger', chain: "McDonald's", aliases: ['double cheeseburger', 'dcb'], cat: 'main', icon: 'burger', serving: '1 burger · 169 g', kcal: 435, src: 'mcd' },
+  { id: 'mcd-fof', name: 'Filet-O-Fish', chain: "McDonald's", aliases: ['filet o fish', 'fillet o fish', 'fof', 'fish burger'], cat: 'main', icon: 'burger', serving: '1 burger · 139 g', kcal: 341, src: 'mcd' },
+  { id: 'mcd-gcb', name: 'Grilled Chicken Burger', chain: "McDonald's", aliases: ['gcb', 'grilled chicken burger'], cat: 'main', icon: 'burger', serving: '1 burger · 185 g', kcal: 393, src: 'mcd' },
+  { id: 'mcd-nasi-lemak', name: 'Nasi Lemak McD', chain: "McDonald's", aliases: ['nasi lemak mcd', 'mcd nasi lemak'], cat: 'main', icon: 'nlag', serving: '1 serving · 345 g', kcal: 593, src: 'mcd' },
+  { id: 'mcd-ayam-goreng', name: 'Ayam Goreng McD (regular)', chain: "McDonald's", aliases: ['ayam goreng mcd', 'mcd fried chicken', 'agm'], cat: 'snack', icon: 'chicken', serving: 'per 100 g', kcal: 260, src: 'mcd' },
+  { id: 'mcd-ayam-goreng-spicy', name: 'Ayam Goreng McD (spicy)', chain: "McDonald's", aliases: ['ayam goreng mcd spicy', 'mcd spicy chicken'], cat: 'snack', icon: 'chicken', serving: 'per 100 g', kcal: 286, src: 'mcd' },
+  { id: 'mcd-nuggets', name: 'Chicken McNuggets (6 pcs)', chain: "McDonald's", aliases: ['nuggets', 'mcnuggets', 'nugget'], cat: 'snack', icon: 'nuggets', serving: '6 pieces · 92 g', kcal: 254, src: 'mcd' },
+  { id: 'mcd-fries-m', name: 'French Fries (medium)', chain: "McDonald's", aliases: ['fries', 'mcd fries', 'french fries', 'kentang goreng'], cat: 'snack', icon: 'fries', serving: '1 medium · 116 g', kcal: 339, src: 'mcd' },
+  { id: 'mcd-fries-l', name: 'French Fries (large)', chain: "McDonald's", aliases: ['large fries', 'mcd large fries'], cat: 'snack', icon: 'fries', serving: '1 large · 145 g', kcal: 423, src: 'mcd' },
+  { id: 'mcd-sausage-mcmuffin-egg', name: 'Sausage McMuffin with Egg', chain: "McDonald's", aliases: ['mcmuffin', 'sausage mcmuffin', 'smwe'], cat: 'main', icon: 'burger', serving: '1 muffin · 170 g', kcal: 371, src: 'mcd' },
+  { id: 'mcd-bubur', name: 'Bubur Ayam McD (medium)', chain: "McDonald's", aliases: ['bubur ayam mcd', 'mcd porridge'], cat: 'main', icon: 'rice', serving: '1 medium · 414 g', kcal: 186, src: 'mcd' },
+  { id: 'mcd-apple-pie', name: 'Apple Pie', chain: "McDonald's", aliases: ['apple pie', 'mcd pie'], cat: 'snack', icon: 'karipap', serving: '1 pie · 84 g', kcal: 241, src: 'mcd' },
+  { id: 'mcd-sundae-choc', name: 'Chocolate Sundae', chain: "McDonald's", aliases: ['sundae', 'mcd sundae'], cat: 'snack', icon: 'milo', serving: '1 cup · 174 g', kcal: 354, src: 'moh', ref: 'McD' },
+  { id: 'mcd-coke-m', name: 'Coke (medium)', chain: "McDonald's", aliases: ['coke', 'coca cola', 'cola'], cat: 'drink', icon: 'iced', serving: '1 medium · 364 ml', kcal: 153, src: 'moh', ref: 'McD' },
+
+  { id: 'kfc-original-breast', name: 'Original Recipe (breast)', chain: 'KFC', aliases: ['kfc', 'kfc original', 'original recipe', 'kfc breast'], cat: 'snack', icon: 'chicken', serving: '1 piece · 155 g', kcal: 342, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-original-thigh', name: 'Original Recipe (thigh)', chain: 'KFC', aliases: ['kfc thigh', 'kfc original thigh'], cat: 'snack', icon: 'chicken', serving: '1 piece · 110 g', kcal: 287, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-hs-breast', name: 'Hot & Spicy (breast)', chain: 'KFC', aliases: ['kfc hot and spicy', 'kfc spicy', 'hot & spicy'], cat: 'snack', icon: 'chicken', serving: '1 piece · 131 g', kcal: 353, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-hs-thigh', name: 'Hot & Spicy (thigh)', chain: 'KFC', aliases: ['kfc spicy thigh'], cat: 'snack', icon: 'chicken', serving: '1 piece · 83 g', kcal: 313, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-hs-wing', name: 'Hot & Spicy (wing)', chain: 'KFC', aliases: ['kfc wing', 'kfc spicy wing'], cat: 'snack', icon: 'chicken', serving: '1 piece · 55 g', kcal: 204, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-zinger', name: 'Zinger Burger', chain: 'KFC', aliases: ['zinger', 'kfc zinger', 'kfc burger'], cat: 'main', icon: 'burger', serving: '1 burger · 180 g', kcal: 550, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-colonel', name: 'Colonel Burger', chain: 'KFC', aliases: ['colonel burger', 'kfc colonel'], cat: 'main', icon: 'burger', serving: '1 burger · 115 g', kcal: 300, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-twister', name: 'Twister', chain: 'KFC', aliases: ['twister', 'kfc twister', 'kfc wrap'], cat: 'main', icon: 'roti', serving: '1 wrap · 204 g', kcal: 450, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-wedges', name: 'Potato Wedges', chain: 'KFC', aliases: ['wedges', 'kfc wedges'], cat: 'snack', icon: 'fries', serving: '1 serving · 108 g', kcal: 349, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-cheezy-wedges', name: 'Cheezy Wedges', chain: 'KFC', aliases: ['cheezy wedges', 'cheesy wedges'], cat: 'snack', icon: 'fries', serving: '1 serving · 130 g', kcal: 310, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-coleslaw', name: 'Coleslaw', chain: 'KFC', aliases: ['coleslaw', 'kfc coleslaw'], cat: 'snack', icon: 'gado', serving: '1 small bowl · 80 g', kcal: 150, src: 'moh', ref: 'KFC' },
+  { id: 'kfc-mashed', name: 'Mashed Potato', chain: 'KFC', aliases: ['mashed potato', 'whipped potato', 'kfc mashed'], cat: 'snack', icon: 'rice', serving: '1 small bowl · 95 g', kcal: 60, src: 'moh', ref: 'KFC' },
+
+  { id: 'mb-chicken-burger', name: 'Chicken Burger', chain: 'Marrybrown', aliases: ['marrybrown', 'mary brown', 'marrybrown burger'], cat: 'main', icon: 'burger', serving: '1 burger · 156 g', kcal: 326, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-hotouch', name: 'Hotouch Burger', chain: 'Marrybrown', aliases: ['hotouch', 'marrybrown hotouch'], cat: 'main', icon: 'burger', serving: '1 burger · 171 g', kcal: 453, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-tower', name: 'Tower Burger', chain: 'Marrybrown', aliases: ['tower burger', 'marrybrown tower'], cat: 'main', icon: 'burger', serving: '1 burger · 254 g', kcal: 589, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-fish-burger', name: 'Fish Fillet Burger', chain: 'Marrybrown', aliases: ['marrybrown fish burger'], cat: 'main', icon: 'burger', serving: '1 burger · 158 g', kcal: 371, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-fish-chips', name: "Fish 'n' Chips", chain: 'Marrybrown', aliases: ['fish and chips', 'fish n chips', 'marrybrown fish'], cat: 'main', icon: 'fries', serving: '1 serving · 335 g', kcal: 737, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-nuggets', name: 'Chicken Nuggets', chain: 'Marrybrown', aliases: ['marrybrown nuggets'], cat: 'snack', icon: 'nuggets', serving: '1 set · 132 g', kcal: 293, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-fries', name: 'French Fries (regular)', chain: 'Marrybrown', aliases: ['marrybrown fries'], cat: 'snack', icon: 'fries', serving: '1 regular · 70 g', kcal: 223, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-mambo-fries', name: 'Mambo Fries', chain: 'Marrybrown', aliases: ['mambo fries'], cat: 'snack', icon: 'fries', serving: '1 serving · 90 g', kcal: 181, src: 'moh', ref: 'Marrybrown' },
+  { id: 'mb-bubur', name: 'Chicken Porridge', chain: 'Marrybrown', aliases: ['marrybrown porridge', 'bubur marrybrown'], cat: 'main', icon: 'rice', serving: '1 serving · 434 g', kcal: 252, src: 'moh', ref: 'Marrybrown' },
+
+  { id: 'ph-chicken-supreme', name: 'Pan Pizza Chicken Supreme', chain: 'Pizza Hut', aliases: ['pizza hut', 'chicken supreme', 'pizza'], cat: 'slice', icon: 'pizza', serving: '1 slice (regular) · 79 g', kcal: 190, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-super-supreme', name: 'Pan Pizza Super Supreme', chain: 'Pizza Hut', aliases: ['super supreme'], cat: 'slice', icon: 'pizza', serving: '1 slice (regular) · 76 g', kcal: 180, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-hawaiian-supreme', name: 'Pan Pizza Hawaiian Supreme', chain: 'Pizza Hut', aliases: ['hawaiian supreme', 'hawaiian'], cat: 'slice', icon: 'pizza', serving: '1 slice (regular) · 87 g', kcal: 220, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-island-supreme', name: 'Pan Pizza Island Supreme', chain: 'Pizza Hut', aliases: ['island supreme'], cat: 'slice', icon: 'pizza', serving: '1 slice (regular) · 78 g', kcal: 210, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-thai-seafood', name: 'Pan Pizza Thai Seafood', chain: 'Pizza Hut', aliases: ['thai seafood pizza'], cat: 'slice', icon: 'pizza', serving: '1 slice (regular) · 81 g', kcal: 200, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-stuffed-pepperoni', name: 'Stuffed Crust Pepperoni Delight', chain: 'Pizza Hut', aliases: ['stuffed crust', 'pepperoni'], cat: 'slice', icon: 'pizza', serving: '1 slice (regular) · 80 g', kcal: 210, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-garlic-bread', name: 'Garlic Bread', chain: 'Pizza Hut', aliases: ['garlic bread', 'roti bawang putih'], cat: 'snack', icon: 'toast', serving: '1 serving · 100 g', kcal: 380, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-bolognese', name: 'Chicken Meatball Bolognese', chain: 'Pizza Hut', aliases: ['spaghetti', 'bolognese', 'pizza hut pasta'], cat: 'main', icon: 'meegor', serving: '1 regular · 360 g', kcal: 610, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-carbonara', name: 'Creamy Carbonara Fettucini', chain: 'Pizza Hut', aliases: ['carbonara', 'fettucini'], cat: 'main', icon: 'meegor', serving: '1 regular · 360 g', kcal: 520, src: 'moh', ref: 'Pizzahut' },
+  { id: 'ph-wings', name: 'Sweet & Spicy Wings', chain: 'Pizza Hut', aliases: ['pizza hut wings'], cat: 'snack', icon: 'chicken', serving: '2 pieces · 124 g', kcal: 280, src: 'moh', ref: 'Pizzahut' },
+
+  { id: 'bk-whopper', name: 'Whopper', chain: 'Burger King', aliases: ['whopper', 'burger king', 'bk'], cat: 'main', icon: 'burger', serving: '1 burger · ~270 g', kcal: 670, src: 'est', note: "Burger King's US figure (670 kcal per 270 g). Burger King Malaysia doesn't publish calories." },
+
+  { id: 'aw-mozza', name: 'Double Mozza Burger', chain: 'A&W', aliases: ['a&w', 'aw', 'mozza', 'mozza burger'], cat: 'main', icon: 'burger', serving: '1 burger · 195 g', kcal: 534, src: 'est', note: "A&W Malaysia doesn't publish calories. Figure logged by MyFitnessPal users for A&W Malaysia." },
+  { id: 'aw-grilled-chicken', name: 'Grilled Chicken Burger', chain: 'A&W', aliases: ['a&w chicken burger', 'aw grilled chicken'], cat: 'main', icon: 'burger', serving: '1 burger · 125 g', kcal: 310, src: 'est', note: "A&W Malaysia doesn't publish calories. Figure logged by MyFitnessPal users for A&W Malaysia." },
+  { id: 'aw-root-beer', name: 'Root Beer (regular)', chain: 'A&W', aliases: ['root beer', 'rb', 'a&w root beer'], cat: 'drink', icon: 'iced', serving: '1 regular · 430 ml', kcal: 146, src: 'est', note: "A&W Malaysia doesn't publish calories. Figure logged by MyFitnessPal users for A&W Malaysia." },
+
+  { id: 'ff-4f-drumsticks', name: 'Drumsticks (3 pcs)', chain: '4Fingers', aliases: ['4fingers', '4 fingers', 'four fingers', 'drumsticks'], cat: 'main', icon: 'chicken', serving: '3 pieces', kcal: 432, src: 'est', note: "4Fingers doesn't publish calories. Figure from MyNetDiary's food database." },
+  { id: 'ff-4f-wings', name: 'Wingettes & Drumettes (12 pcs)', chain: '4Fingers', aliases: ['4fingers wings', 'wingettes', 'drumettes', 'soy garlic wings'], cat: 'main', icon: 'chicken', serving: '12 pieces', kcal: 983, src: 'est', note: "4Fingers doesn't publish calories. Figure from MyNetDiary's food database." },
+
+  { id: 'dom-pepperoni', name: 'Pepperoni Pizza (medium, hand tossed)', chain: "Domino's", aliases: ['dominos', "domino's", 'domino', 'pepperoni pizza'], cat: 'slice', icon: 'pizza', serving: '1 slice (1/8 medium)', kcal: 220, src: 'est', note: "Domino's Malaysia doesn't publish calories. US recipe figure from MyFoodDiary." },
+  { id: 'dom-sausage', name: 'Sausage Pizza (medium, hand tossed)', chain: "Domino's", aliases: ['dominos sausage', 'sausage pizza'], cat: 'slice', icon: 'pizza', serving: '1 slice (1/8 medium)', kcal: 240, src: 'est', note: "Domino's Malaysia doesn't publish calories. US recipe figure from MyFoodDiary." }
 ];
+
+/* Countries: MY Malaysia, SG Singapore, ID Indonesia, FF fast food chains. */
+(function () {
+  const MY_ONLY = ['nasi-kandar', 'nasi-kerabu', 'nasi-dagang', 'mee-bandung', 'laksa-sarawak', 'laksa-penang', 'nasi-lemak-bungkus'];
+  const ALSO_ID = ['nasi-goreng', 'nasi-goreng-ayam', 'nasi-goreng-telur', 'sate-ayam', 'soto-ayam', 'mee-goreng-mamak', 'nasi-putih', 'telur-mata', 'ayam-goreng', 'pisang-goreng', 'cendol', 'murtabak', 'bihun-goreng'];
+  window.KIRA_DISHES.forEach((d) => {
+    if (d.chain) { d.country = ['FF']; d.group = d.chain; }
+    else if (d.group === 'Indonesia') d.country = ['ID'];
+    else {
+      d.country = MY_ONLY.indexOf(d.id) >= 0 ? ['MY'] : ['MY', 'SG'];
+      if (ALSO_ID.indexOf(d.id) >= 0) d.country.push('ID');
+    }
+  });
+})();
+window.KIRA_COUNTRIES = [
+  { id: 'all', label: 'All' }, { id: 'MY', label: 'Malaysia' }, { id: 'SG', label: 'Singapore' }, { id: 'ID', label: 'Indonesia' }, { id: 'FF', label: 'Fast food' }
+];
+window.KIRA_CHAINS = ["McDonald's", 'KFC', 'Marrybrown', 'Pizza Hut', 'Burger King', 'A&W', '4Fingers', "Domino's"];
 
 /* Portion sizes. These multiply the standard serving. */
 window.KIRA_PORTIONS = {
   main: [{ label: 'Small', m: 0.75 }, { label: 'Standard', m: 1 }, { label: 'Large', m: 1.3 }],
   bread: [{ label: '1 pc', m: 1 }, { label: '2 pcs', m: 2 }, { label: '3 pcs', m: 3 }],
   snack: [{ label: '1', m: 1 }, { label: '2', m: 2 }, { label: '3', m: 3 }],
+  item: [{ label: '1 serving', m: 1 }, { label: '2 servings', m: 2 }, { label: '3 servings', m: 3 }],
+  slice: [{ label: '1 slice', m: 1 }, { label: '2 slices', m: 2 }, { label: '3 slices', m: 3 }],
   sate: [{ label: '5 sticks', m: 0.5 }, { label: '10 sticks', m: 1 }, { label: '20 sticks', m: 2 }],
   drink: [{ label: 'Small', m: 0.75 }, { label: 'Standard', m: 1 }, { label: 'Large / ikat tepi', m: 1.5 }]
 };
@@ -177,6 +265,8 @@ window.KIRA_SOURCES = {
   astar: { short: 'A*STAR SG study', long: 'Yeo et al. (2021), Energy Content and Nutrient Profiles of Frequently Consumed Meals in Singapore, Foods 10(7):1659 (CC BY 4.0)', url: 'https://www.mdpi.com/2304-8158/10/7/1659' },
   built: { short: 'Built from MOH', long: 'Added together from MOH Malaysia Bank Kalori rows', url: 'https://hq.moh.gov.my/nutrition/wp-content/uploads/2023/12/BeSS_Bank-Calorie-Bahagian-Pemakanan-1.pdf' },
   tkpi: { short: 'TKPI Indonesia', long: 'Tabel Komposisi Pangan Indonesia 2017 (Kementerian Kesehatan RI), via panganku.org. Values are per 100 g; Kira multiplies by a typical portion shown with each dish.', url: 'https://www.panganku.org/id-ID/semua_nutrisi' },
+  mcd: { short: "McDonald's MY", long: "McDonald's Malaysia official menu pages (nutrition information as of October 2020)", url: 'https://www.mcdonalds.com.my/menu' },
+  est: { short: 'Not official', long: "Burger King, A&W, 4Fingers and Domino's don't publish calories in Malaysia. These numbers come from overseas menus or food-tracking databases, and each dish says which. Treat them as rough.", url: 'https://www.myfitnesspal.com' },
   compendium: { short: 'Compendium', long: 'Compendium of Physical Activities (Herrmann et al., 2024 update)', url: 'https://pacompendium.com/' },
   healthhub: { short: 'HealthHub', long: 'HealthHub (HPB Singapore) — how to order healthier drinks', url: 'https://www.healthhub.sg/live-healthy/1829/yum-seng-how-to-order-healthier-drinks' }
 };

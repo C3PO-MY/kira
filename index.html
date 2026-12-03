@@ -132,6 +132,16 @@ small{font-size:12px}
 .searchbox input{flex:1;border:0;outline:none;background:transparent;font-size:16px;font-weight:600;min-width:0}
 .drow{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:10px 2px;border:0;border-bottom:2px dotted var(--line);background:transparent;font-size:15px}
 .dicon{width:48px;height:48px;flex-shrink:0;border-radius:14px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}.dicon.small{width:38px;height:38px;border-radius:12px;background:var(--card)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 10px;scrollbar-width:none;flex-shrink:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:2px solid var(--ink);background:var(--cream);font-size:14px;font-weight:800;box-shadow:2px 2px 0 var(--ink)}
+.tab.on{background:var(--chili);color:var(--cream)}
+.tabs.sub{padding-top:0}.tabs.sub .chip{flex-shrink:0}
+.flag{width:18px;height:12px;border-radius:2px;border:1px solid var(--ink);flex-shrink:0}
+.fMY{background:linear-gradient(90deg,#0B3D91 0 45%,transparent 45%),repeating-linear-gradient(#C8361D 0 2px,#fff 2px 4px)}
+.fSG{background:radial-gradient(circle at 28% 28%,#fff 0 1.6px,transparent 2px),linear-gradient(#D7262B 0 50%,#fff 50%)}
+.fID{background:linear-gradient(#D7262B 0 50%,#fff 50%)}
+.gchip.est{background:#EEE;color:#555}
 .gchip{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:8px}
 .drow small{color:var(--muted2)}.hit{font-weight:700;color:#9C2A14 !important}
 /* calibrate */

@@ -122,6 +122,27 @@
       <g ${S} stroke-width="1.8" stroke-linejoin="round"><path d="M9 34 L23 30 L31 36 L17 40Z" fill="#F6CE86"/><path d="M9 34 L17 40 L17 50 L9 44Z" fill="#D99A4E"/><path d="M17 40 L31 36 L31 46 L17 50Z" fill="#E2A04B"/></g>
       <g ${S} stroke-width="1.8" stroke-linejoin="round"><path d="M31 26 L45 22 L53 28 L39 32Z" fill="#F6CE86"/><path d="M31 26 L39 32 L39 42 L31 36Z" fill="#D99A4E"/><path d="M39 32 L53 28 L53 38 L39 42Z" fill="#E2A04B"/></g>
       <g fill="#C27E30"><circle cx="22" cy="44" r="1"/><circle cx="46" cy="34" r="1"/><circle cx="25" cy="35" r="0.9"/></g>`,
+    burger: `<path d="M10 30 C10 15 54 15 54 30 Z" fill="#E2A04B" ${S} stroke-width="2" stroke-linejoin="round"/>
+      <g fill="#FFF3C4"><ellipse cx="22" cy="23" rx="1.8" ry="1"/><ellipse cx="32" cy="20" rx="1.8" ry="1"/><ellipse cx="42" cy="23" rx="1.8" ry="1"/></g>
+      <path d="M8 32 Q14 36 20 32 Q26 36 32 32 Q38 36 44 32 Q50 36 56 32" fill="none" stroke="#5DAE52" stroke-width="4" stroke-linecap="round"/>
+      <rect x="9" y="34" width="46" height="5" rx="2.5" fill="#F2B632" ${S} stroke-width="1.5"/>
+      <rect x="10" y="38" width="44" height="8" rx="4" fill="#6B3A1C" ${S} stroke-width="2"/>
+      <path d="M10 47 H54 Q54 56 46 56 H18 Q10 56 10 47 Z" fill="#E2A04B" ${S} stroke-width="2" stroke-linejoin="round"/>`,
+    fries: `<g ${S} stroke-width="1.5" fill="#F6CE5A"><rect x="17" y="9" width="6" height="30" rx="2" transform="rotate(-10 20 24)"/><rect x="24" y="6" width="6" height="32" rx="2" transform="rotate(-3 27 22)"/><rect x="31" y="5" width="6" height="32" rx="2"/><rect x="38" y="7" width="6" height="30" rx="2" transform="rotate(6 41 22)"/><rect x="43" y="10" width="6" height="28" rx="2" transform="rotate(12 46 24)"/></g>
+      <path d="M13 26 L51 26 L46 58 L18 58 Z" fill="#C8361D" ${S} stroke-width="2" stroke-linejoin="round"/>
+      <path d="M25 40 Q32 47 39 40" fill="none" stroke="#F2B632" stroke-width="3" stroke-linecap="round"/>`,
+    pizza: `<path d="M8 14 Q32 4 56 14 L32 60 Z" fill="#F6CE5A" ${S} stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 14 Q32 4 56 14 L53 20 Q32 11 11 20 Z" fill="#D99A4E" ${S} stroke-width="1.6" stroke-linejoin="round"/>
+      <g fill="#C8361D" ${S} stroke-width="1.2"><circle cx="24" cy="24" r="4"/><circle cx="39" cy="25" r="4"/><circle cx="31" cy="38" r="3.5"/></g>
+      <g fill="#3E9B57"><circle cx="31" cy="27" r="1.4"/><circle cx="37" cy="34" r="1.3"/><circle cx="26" cy="32" r="1.2"/></g>`,
+    nuggets: `<ellipse cx="32" cy="50" rx="27" ry="9" fill="#FFFDF7" ${S} stroke-width="2"/>
+      <g ${S} stroke-width="1.8" fill="#E2A04B" stroke-linejoin="round"><path d="M9 38 C7 30 17 26 23 30 C29 28 31 38 25 42 C19 46 11 44 9 38Z"/><path d="M29 32 C29 24 41 22 45 28 C51 30 49 40 43 42 C37 44 29 40 29 32Z"/><path d="M21 47 C19 41 29 39 33 43 C37 45 35 51 29 51 C25 52 21 51 21 47Z"/></g>
+      <g fill="#C27E30"><circle cx="17" cy="36" r="1"/><circle cx="39" cy="32" r="1"/><circle cx="28" cy="46" r="1"/></g>
+      <path d="M46 14 H58 L56 24 H48 Z" fill="#C8361D" ${S} stroke-width="1.6" stroke-linejoin="round"/>`,
+    hotdog: `<path d="M6 36 C6 27 58 27 58 36 C58 46 6 46 6 36Z" fill="#E2A04B" ${S} stroke-width="2"/>
+      <path d="M4 33 C4 27 60 27 60 33 C60 39 4 39 4 33Z" fill="#B5522B" ${S} stroke-width="2"/>
+      <path d="M12 33 Q16 29 20 33 T28 33 T36 33 T44 33 T52 33" fill="none" stroke="#F2B632" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M12 38 Q22 42 32 39 Q42 42 52 38" fill="none" stroke="#7A3A12" stroke-width="3" stroke-linecap="round"/>`,
     sate: `<ellipse cx="34" cy="50" rx="26" ry="9" fill="#FFFDF7" ${S} stroke-width="2"/>
       <ellipse cx="46" cy="48" rx="9" ry="5" fill="#C8843A" ${S} stroke-width="1.6"/>
       <g stroke="#B7926B" stroke-width="2" stroke-linecap="round"><path d="M6 44 L44 12"/><path d="M12 50 L50 18"/></g>
