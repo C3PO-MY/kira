@@ -71,8 +71,9 @@ Each phone makes its own private sync code in **Settings → Step sync**, which 
 
 Android has no Shortcuts app that can read Health Connect, so `android/` holds **Kira Steps**, a tiny Kotlin app that reads the daily step total from Health Connect and sends it to the same `kira-steps` function about once an hour, and whenever it's opened. It also sends yesterday's total, so late-night steps aren't lost.
 
-- GitHub Actions (`.github/workflows/android.yml`) builds it whenever `android/` changes and publishes `kira-steps.apk` to Releases. The download link is always `https://github.com/mirwan-max/kira/releases/latest/download/kira-steps.apk`.
+- GitHub Actions (`.github/workflows/android.yml`) builds it whenever `android/` changes and publishes `kira-steps.apk` to Releases. The download link is always `https://github.com/C3PO-MY/kira/releases/latest/download/kira-steps.apk`.
 - In Kira, **Settings → Step sync → Android** has the download button and a **Connect Kira Steps** button that opens the app with the sync code filled in.
+- Its app ID stays `io.github.mirwanmax.kirasteps` from before the GitHub rename to C3PO-MY. Changing it would make Android treat it as a new app, so existing installs couldn't update.
 - It only asks Health Connect for **Steps** (plus background access where the phone supports it).
 - The signing key is in `android/keystore/` so updates install over older versions. It's public, so only install Kira Steps from this repo's Releases. To publish on the Play Store later, use a new private key.
 
@@ -124,4 +125,4 @@ After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so instal
 
 Kira gives estimates for general wellness, not medical advice.
 
-© 2026 mirwan-max. All rights reserved. See LICENSE.
+© 2026 C3PO-MY (formerly mirwan-max). All rights reserved. See LICENSE.

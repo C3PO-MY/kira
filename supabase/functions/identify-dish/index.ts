@@ -10,7 +10,7 @@
 //
 // Secrets to set in Supabase (Edge Functions → Secrets):
 //   GEMINI_API_KEY    your key from https://aistudio.google.com/apikey
-//   ALLOWED_ORIGINS   your site, e.g. https://mirwan-max.github.io   (comma-separate several)
+//   ALLOWED_ORIGINS   your site, e.g. https://c3po-my.github.io   (comma-separate several)
 //   GEMINI_MODEL      optional, defaults to gemini-3.5-flash-lite
 //   KIRA_DAILY_LIMIT  optional, defaults to 10
 

@@ -466,7 +466,7 @@
     const back = ui.from === 'settings' ? 'openSettings' : 'goDash';
     const last = Object.keys(db.days).filter((d) => db.days[d].stepsAt).sort().pop();
     const os = ui.stepOs || (/android/i.test(navigator.userAgent) ? 'android' : 'iphone');
-    const apk = 'https://github.com/mirwan-max/kira/releases/latest/download/kira-steps.apk';
+    const apk = 'https://github.com/C3PO-MY/kira/releases/latest/download/kira-steps.apk';
     // Opens Kira Steps with the code filled in; if it isn't installed, Chrome goes to the download instead.
     const connect = k ? `intent://setup?key=${encodeURIComponent(k)}#Intent;scheme=kirasteps;package=io.github.mirwanmax.kirasteps;S.browser_fallback_url=${encodeURIComponent(apk)};end` : '';
     const iphone = `<div class="card col gap8 srccard"><b>1. Copy your link</b>
