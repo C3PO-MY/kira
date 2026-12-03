@@ -57,6 +57,18 @@ The AI only *names* the dish. Calories always come from Kira's own table.
 
 ---
 
+## Part 3 — iPhone step sync (free, already set up for this repo)
+
+Kira is a website, so it can't read Apple Health directly. Instead an iPhone Shortcut adds up today's steps and sends the one number to the `kira-steps` function; the app fetches it whenever it opens.
+
+1. Supabase → **SQL Editor** → paste `supabase/steps.sql` → **Run**.
+2. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**, name it `kira-steps`, paste `supabase/functions/kira-steps/index.ts`, **Deploy**. Then in its **Settings**, turn **Verify JWT** off. It reuses the `ALLOWED_ORIGINS` secret.
+3. Put the function URL in `config.js` as `STEPS_ENDPOINT`.
+
+Each phone makes its own private sync code in **Settings → iPhone step sync**, which also walks people through building the Shortcut. Only a hash of the code and the daily step totals are stored, and rows older than 60 days are deleted. Days count in Malaysia time; set a `KIRA_TIMEZONE` secret to change that. Android users type their steps in for now.
+
+---
+
 ## Adding or fixing dishes
 
 Open `dishes.js`. Each dish is one line:
@@ -76,7 +88,7 @@ After changing files, open `sw.js` and bump `VERSION` (e.g. `kira-v2`) so instal
 
 ## What's next (not free-tier friendly yet)
 
-- **Apple Health / Health Connect step sync** needs a native app (React Native / Expo or Flutter). For now people type in their steps.
+- **Fully automatic step sync** (Apple Health in the background, and Android Health Connect) needs Kira as an installed app, e.g. wrapped with Capacitor.
 - **Accounts and syncing between phones** — your Supabase project can add this later.
 - **More dishes** — the MOH calorie bank has hundreds more rows to add.
 
